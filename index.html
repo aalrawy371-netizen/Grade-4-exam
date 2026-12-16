@@ -298,7 +298,7 @@
         <p class="small-muted">أدخل الرمز السري الخاص بالمعلم لفتح لوحة الامتحانات وسجل درجات الصف الرابع</p>
         <div class="form-group">
           <label for="teacherPassInput">الرمز السري</label>
-          <input type="password" id="teacherPassInput" placeholder="اكتب الرمز السري هنا" />
+          <input type="password" id="teacherPassInput" placeholder="اكتب الرمز السري هنا" onkeydown="if(event.key==='Enter') unlockTeacherPanel()" />
         </div>
         <button type="button" class="btn btn-primary" onclick="unlockTeacherPanel()">دخول إلى اللوحة</button>
         <div id="teacherLockMsg"></div>
@@ -388,9 +388,7 @@
   </div>
 
   <script>
-    // غيّر الرمز السري أدناه إلى الرمز الذي تريده أنت
     const TEACHER_PASSCODE = "990129";
-
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwpbL6h6OcGrQ89W1p-fPC1LgB_W-theVNGmErxD7GUMSIC7T-40C0640RTeaQpuYnY/exec";
     const EXAMS_STORAGE_KEY = "grade4_published_exams_v2";
     const RECORDS_STORAGE_KEY = "grade4_student_records_v2";
@@ -398,6 +396,14 @@
 
     let exams = [];
     let studentRecords = [];
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function setStatus(text, type) {
       const el = document.getElementById("connectionStatus");
@@ -429,6 +435,9 @@
       document.getElementById("teacherLockCard").classList.toggle("hidden", unlocked);
       document.getElementById("teacherDashboard").classList.toggle("hidden", !unlocked);
       if (unlocked) {
+        if (document.getElementById("builderQuestions").children.length === 0) {
+          addBuilderQuestion();
+        }
         renderTeacherExamsList();
         syncRecordsFromServer();
       }
@@ -598,20 +607,37 @@
         list.innerHTML = '<p class="small-muted">لا توجد امتحانات منشورة حالياً.</p>';
         return;
       }
-      list.innerHTML = exams.map(ex => `
+      list.innerHTML = exams.map((ex, idx) => `
         <div class="exam-item">
           <div>
-            <strong>${ex.title}</strong>
-            <div class="small-muted">عدد الأسئلة: ${(ex.questions || []).length}</div>
+            <strong>${escapeHtml(ex.title)}</strong>
+            <div class="small-muted">عدد الأسئلة: ${(ex.questions || []).length}${ex.section ? " | " + escapeHtml(ex.section) : ""}</div>
           </div>
+          <button type="button" class="btn btn-danger" onclick="deleteExam(${idx})">حذف</button>
         </div>
       `).join("");
+    }
+
+    async function deleteExam(idx) {
+      const removed = exams.splice(idx, 1)[0];
+      localStorage.setItem(EXAMS_STORAGE_KEY, JSON.stringify(exams));
+      populateExamDropdown();
+      renderTeacherExamsList();
+      if (removed && removed.id) {
+        try {
+          await fetch(SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify({ type: "delete_exam", id: removed.id })
+          });
+        } catch (e) {}
+      }
     }
 
     function loadSelectedExam() {
       const examId = document.getElementById("examSelect").value;
       const card = document.getElementById("examPaperCard");
-      const container = document.getElementById("questionsContainer");
       document.getElementById("submitResult").innerHTML = "";
 
       const exam = exams.find(e => String(e.id) === String(examId));
@@ -620,33 +646,130 @@
         return;
       }
 
+      card.classList.remove("hidden");
       document.getElementById("activeExamTitle").textContent = exam.title;
-      document.getElementById("activeExamDesc").textContent = exam.section || "اختر الإجابة الصحيحة لكل سؤال:";
+      document.getElementById("activeExamDesc").textContent = exam.section || "";
+
+      const container = document.getElementById("questionsContainer");
       container.innerHTML = "";
 
-      (exam.questions || []).forEach((q, qIndex) => {
-        const qDiv = document.createElement("div");
-        qDiv.className = "question-box";
-        const optionsHtml = (q.options || []).map((optText, oIndex) => `
-          <label class="option-row">
-            <input type="radio" name="q_${qIndex}" value="${oIndex}" required />
-            <span>${optText}</span>
-          </label>
-        `).join("");
-        qDiv.innerHTML = `<strong>${qIndex + 1}. ${q.text}</strong>${optionsHtml}`;
-        container.appendChild(qDiv);
-      });
+      (exam.questions || []).forEach((q, qIdx) => {
+        const box = document.createElement("div");
+        box.className = "question-box";
+        box.innerHTML = `<strong>سؤال ${qIdx + 1}: ${escapeHtml(q.text)}</strong>`;
 
-      card.classList.remove("hidden");
+        (q.options || []).forEach((opt, oIdx) => {
+          const row = document.createElement("label");
+          row.className = "option-row";
+          row.innerHTML = `
+            <input type="radio" name="q_${qIdx}" value="${oIdx}" required />
+            <span>${escapeHtml(opt)}</span>
+          `;
+          box.appendChild(row);
+        });
+
+        container.appendChild(box);
+      });
     }
 
     async function submitExam(event) {
       event.preventDefault();
-      const studentName = document.getElementById("studentName").value.trim();
-      const className = document.getElementById("studentGradeSelect").value;
+      const name = document.getElementById("studentName").value.trim();
+      const grade = document.getElementById("studentGradeSelect").value;
       const section = document.getElementById("studentSectionSelect").value;
       const examId = document.getElementById("examSelect").value;
-      const resBox = document.getElementById("submitResult");
+      const resultBox = document.getElementById("submitResult");
+      const btn = document.getElementById("submitBtn");
 
-      if (!studentName || !section) {
-        resBox.innerHTML = '<div class
+      const exam = exams.find(e => String(e.id) === String(examId));
+      if (!name || !section || !exam) {
+        resultBox.innerHTML = '<div class="alert alert-danger">يرجى إكمال الاسم والشعبة واختيار الامتحان.</div>';
+        return;
+      }
+
+      let score = 0;
+      const total = (exam.questions || []).length;
+      const details = [];
+
+      (exam.questions || []).forEach((q, qIdx) => {
+        const checked = document.querySelector(`input[name="q_${qIdx}"]:checked`);
+        const chosen = checked ? Number(checked.value) : -1;
+        const ok = chosen === Number(q.correct);
+        if (ok) score += 1;
+        details.push(`س${qIdx + 1}: ${ok ? "✓" : "✗"}`);
+      });
+
+      const record = {
+        studentName: name,
+        grade: grade,
+        section: section,
+        examTitle: exam.title,
+        score: `${score}/${total}`,
+        details: details.join(" | "),
+        timestamp: new Date().toLocaleString("ar-IQ")
+      };
+
+      studentRecords.unshift(record);
+      localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(studentRecords));
+
+      btn.disabled = true;
+      btn.textContent = "جارٍ الإرسال...";
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ type: "submit_score", record: record })
+        });
+        resultBox.innerHTML = `<div class="alert alert-success">تم إرسال إجاباتك بنجاح! درجتك هي: <strong>${score} من ${total}</strong></div>`;
+      } catch (e) {
+        resultBox.innerHTML = `<div class="alert alert-warn">تم تصحيح إجابتك محلياً (${score}/${total}) ولكن تعذر الإرسال للسيرفر.</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "إرسال الإجابات وتصحيح النتيجة";
+      }
+    }
+
+    async function syncRecordsFromServer() {
+      const cachedRecords = localStorage.getItem(RECORDS_STORAGE_KEY);
+      if (cachedRecords) {
+        try { studentRecords = JSON.parse(cachedRecords) || []; } catch (e) {}
+      }
+      renderRecordsTable();
+    }
+
+    function renderRecordsTable() {
+      const tbody = document.getElementById("recordsTableBody");
+      const filter = document.getElementById("filterSectionSelect").value;
+      if (!tbody) return;
+
+      const rows = filter === "ALL"
+        ? studentRecords
+        : studentRecords.filter(r => r.section === filter);
+
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="small-muted">لا توجد درجات مسجلة بعد.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${escapeHtml(r.studentName)}</td>
+          <td>${escapeHtml(r.grade)}</td>
+          <td>${escapeHtml(r.section)}</td>
+          <td>${escapeHtml(r.examTitle)}</td>
+          <td><strong>${escapeHtml(r.score)}</strong></td>
+          <td>${escapeHtml(r.details || "-")}</td>
+          <td>${escapeHtml(r.timestamp || "-")}</td>
+        </tr>
+      `).join("");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadExamsFromServer();
+    });
+  </script>
+</body>
+</html>
