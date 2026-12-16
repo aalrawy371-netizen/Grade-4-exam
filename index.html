@@ -238,8 +238,8 @@
 
   <div class="container">
     <div class="tabs">
-      <button type="button" id="tabStudentBtn" class="tab-btn active">دخول الطالب</button>
-      <button type="button" id="tabTeacherBtn" class="tab-btn">دخول المعلم</button>
+      <button type="button" id="tabStudentBtn" class="tab-btn active" onclick="switchTab('student')">دخول الطالب</button>
+      <button type="button" id="tabTeacherBtn" class="tab-btn" onclick="switchTab('teacher')">دخول المعلم</button>
     </div>
 
     <!-- قسم الطالب -->
@@ -391,7 +391,7 @@
     // غيّر الرمز السري أدناه إلى الرمز الذي تريده أنت
     const TEACHER_PASSCODE = "990129";
 
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxyEMZ7HDN3OkbIyKAAZSD2U1hInf_Mi9_iaDfOG7XSsXJKtawcKQZ7oVGQKBGQgMBbNQ/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwpbL6h6OcGrQ89W1p-fPC1LgB_W-theVNGmErxD7GUMSIC7T-40C0640RTeaQpuYnY/exec";
     const EXAMS_STORAGE_KEY = "grade4_published_exams_v2";
     const RECORDS_STORAGE_KEY = "grade4_student_records_v2";
     const TEACHER_UNLOCK_KEY = "grade4_teacher_unlocked_v2";
@@ -414,4 +414,239 @@
 
     function switchTab(tab) {
       const isStudent = tab === "student";
-      
+      document.getElementById("studentSection").classList.toggle("hidden", !isStudent);
+      document.getElementById("teacherSection").classList.toggle("hidden", isStudent);
+      document.getElementById("tabStudentBtn").classList.toggle("active", isStudent);
+      document.getElementById("tabTeacherBtn").classList.toggle("active", !isStudent);
+
+      if (!isStudent) {
+        checkTeacherSession();
+      }
+    }
+
+    function checkTeacherSession() {
+      const unlocked = sessionStorage.getItem(TEACHER_UNLOCK_KEY) === "1";
+      document.getElementById("teacherLockCard").classList.toggle("hidden", unlocked);
+      document.getElementById("teacherDashboard").classList.toggle("hidden", !unlocked);
+      if (unlocked) {
+        renderTeacherExamsList();
+        syncRecordsFromServer();
+      }
+    }
+
+    function unlockTeacherPanel() {
+      const input = document.getElementById("teacherPassInput").value.trim();
+      const msg = document.getElementById("teacherLockMsg");
+      if (input === TEACHER_PASSCODE) {
+        sessionStorage.setItem(TEACHER_UNLOCK_KEY, "1");
+        msg.innerHTML = "";
+        document.getElementById("teacherPassInput").value = "";
+        checkTeacherSession();
+      } else {
+        msg.innerHTML = '<div class="alert alert-danger">الرمز السري غير صحيح.</div>';
+      }
+    }
+
+    function lockTeacherPanel() {
+      sessionStorage.removeItem(TEACHER_UNLOCK_KEY);
+      checkTeacherSession();
+    }
+
+    function addBuilderQuestion() {
+      const container = document.getElementById("builderQuestions");
+      const idx = container.children.length + 1;
+      const div = document.createElement("div");
+      div.className = "question-box builder-q";
+      div.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong>السؤال ${idx}</strong>
+          <button type="button" class="btn btn-danger" style="padding:4px 10px; font-size:0.8rem;" onclick="this.closest('.builder-q').remove()">حذف</button>
+        </div>
+        <div class="form-group">
+          <input type="text" class="q-text" placeholder="اكتب نص السؤال هنا..." />
+        </div>
+        <div class="grid-2">
+          <input type="text" class="q-opt" placeholder="الاختيار الأول (A)" />
+          <input type="text" class="q-opt" placeholder="الاختيار الثاني (B)" />
+          <input type="text" class="q-opt" placeholder="الاختيار الثالث (C)" />
+          <input type="text" class="q-opt" placeholder="الاختيار الرابع (D)" />
+        </div>
+        <div class="form-group" style="margin-top:10px; margin-bottom:0;">
+          <label>الإجابة الصحيحة:</label>
+          <select class="q-correct">
+            <option value="0">الاختيار الأول (A)</option>
+            <option value="1">الاختيار الثاني (B)</option>
+            <option value="2">الاختيار الثالث (C)</option>
+            <option value="3">الاختيار الرابع (D)</option>
+          </select>
+        </div>
+      `;
+      container.appendChild(div);
+    }
+
+    async function publishExam() {
+      const title = document.getElementById("newExamTitle").value.trim();
+      const subject = document.getElementById("newExamSubject").value;
+      const notes = document.getElementById("newExamNotes").value.trim();
+      const msg = document.getElementById("teacherMessage");
+
+      if (!title) {
+        msg.innerHTML = '<div class="alert alert-danger">يرجى كتابة عنوان الامتحان.</div>';
+        return;
+      }
+
+      const qBlocks = document.querySelectorAll(".builder-q");
+      const questions = [];
+      for (let i = 0; i < qBlocks.length; i++) {
+        const qText = qBlocks[i].querySelector(".q-text").value.trim();
+        const opts = Array.from(qBlocks[i].querySelectorAll(".q-opt")).map(el => el.value.trim()).filter(Boolean);
+        const correct = parseInt(qBlocks[i].querySelector(".q-correct").value, 10) || 0;
+        if (qText && opts.length >= 2) {
+          questions.push({ text: qText, options: opts, correct: correct });
+        }
+      }
+
+      if (questions.length === 0) {
+        msg.innerHTML = '<div class="alert alert-danger">أضف سؤالاً واحداً على الأقل مع خيارين.</div>';
+        return;
+      }
+
+      const examObj = {
+        id: String(Date.now()),
+        title: `${title} (${subject})`,
+        className: "الرابع الابتدائي",
+        section: notes,
+        questions: questions
+      };
+
+      msg.innerHTML = '<div class="alert alert-warn">جاري نشر الامتحان وحفظه في Google Sheets...</div>';
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({
+            type: "save_exam",
+            id: examObj.id,
+            title: examObj.title,
+            className: examObj.className,
+            section: examObj.section,
+            questions: examObj.questions
+          })
+        });
+
+        exams.push(examObj);
+        localStorage.setItem(EXAMS_STORAGE_KEY, JSON.stringify(exams));
+        populateExamDropdown();
+        renderTeacherExamsList();
+
+        document.getElementById("newExamTitle").value = "";
+        document.getElementById("newExamNotes").value = "";
+        document.getElementById("builderQuestions").innerHTML = "";
+        addBuilderQuestion();
+
+        msg.innerHTML = '<div class="alert alert-success">تم نشر الامتحان بنجاح!</div>';
+      } catch (e) {
+        msg.innerHTML = '<div class="alert alert-danger">حدث خطأ أثناء الاتصال بالسيرفر.</div>';
+      }
+    }
+
+    async function loadExamsFromServer() {
+      const notice = document.getElementById("studentNotice");
+      try {
+        setStatus("جاري المزامنة...", "warn");
+        const res = await fetch(`${SCRIPT_URL}?t=${Date.now()}`);
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.exams)) {
+          exams = data.exams;
+          localStorage.setItem(EXAMS_STORAGE_KEY, JSON.stringify(exams));
+          setStatus("متصل بـ Google Sheets", "ok");
+        }
+      } catch (e) {
+        const cached = localStorage.getItem(EXAMS_STORAGE_KEY);
+        if (cached) exams = JSON.parse(cached);
+        setStatus("وضع غير متصل (محلي)", "err");
+      }
+      populateExamDropdown();
+      renderTeacherExamsList();
+      if (notice) {
+        notice.textContent = exams.length > 0
+          ? `عدد الامتحانات المتاحة حالياً: ${exams.length}`
+          : "لا توجد امتحانات منشورة بعد.";
+      }
+    }
+
+    function populateExamDropdown() {
+      const select = document.getElementById("examSelect");
+      if (!select) return;
+      const current = select.value;
+      select.innerHTML = '<option value="">-- اختر امتحاناً --</option>';
+      exams.forEach(ex => {
+        const opt = document.createElement("option");
+        opt.value = String(ex.id);
+        opt.textContent = ex.title;
+        select.appendChild(opt);
+      });
+      if (current) select.value = current;
+    }
+
+    function renderTeacherExamsList() {
+      const list = document.getElementById("teacherExamsList");
+      if (!list) return;
+      if (exams.length === 0) {
+        list.innerHTML = '<p class="small-muted">لا توجد امتحانات منشورة حالياً.</p>';
+        return;
+      }
+      list.innerHTML = exams.map(ex => `
+        <div class="exam-item">
+          <div>
+            <strong>${ex.title}</strong>
+            <div class="small-muted">عدد الأسئلة: ${(ex.questions || []).length}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function loadSelectedExam() {
+      const examId = document.getElementById("examSelect").value;
+      const card = document.getElementById("examPaperCard");
+      const container = document.getElementById("questionsContainer");
+      document.getElementById("submitResult").innerHTML = "";
+
+      const exam = exams.find(e => String(e.id) === String(examId));
+      if (!exam) {
+        card.classList.add("hidden");
+        return;
+      }
+
+      document.getElementById("activeExamTitle").textContent = exam.title;
+      document.getElementById("activeExamDesc").textContent = exam.section || "اختر الإجابة الصحيحة لكل سؤال:";
+      container.innerHTML = "";
+
+      (exam.questions || []).forEach((q, qIndex) => {
+        const qDiv = document.createElement("div");
+        qDiv.className = "question-box";
+        const optionsHtml = (q.options || []).map((optText, oIndex) => `
+          <label class="option-row">
+            <input type="radio" name="q_${qIndex}" value="${oIndex}" required />
+            <span>${optText}</span>
+          </label>
+        `).join("");
+        qDiv.innerHTML = `<strong>${qIndex + 1}. ${q.text}</strong>${optionsHtml}`;
+        container.appendChild(qDiv);
+      });
+
+      card.classList.remove("hidden");
+    }
+
+    async function submitExam(event) {
+      event.preventDefault();
+      const studentName = document.getElementById("studentName").value.trim();
+      const className = document.getElementById("studentGradeSelect").value;
+      const section = document.getElementById("studentSectionSelect").value;
+      const examId = document.getElementById("examSelect").value;
+      const resBox = document.getElementById("submitResult");
+
+      if (!studentName || !section) {
+        resBox.innerHTML = '<div class
