@@ -611,7 +611,7 @@
         <div class="exam-item">
           <div>
             <strong>${escapeHtml(ex.title)}</strong>
-            <div class="small-muted">عدد الأسئلة: ${(ex.questions || []).length}${ex.section ? " | " + escapeHtml(ex.section) : ""}</div>
+            <div class="small-muted">عدد الأسئلة: ${(ex.questions || []).length}</div>
           </div>
           <button type="button" class="btn btn-danger" onclick="deleteExam(${idx})">حذف</button>
         </div>
@@ -638,6 +638,7 @@
     function loadSelectedExam() {
       const examId = document.getElementById("examSelect").value;
       const card = document.getElementById("examPaperCard");
+      const container = document.getElementById("questionsContainer");
       document.getElementById("submitResult").innerHTML = "";
 
       const exam = exams.find(e => String(e.id) === String(examId));
@@ -646,44 +647,38 @@
         return;
       }
 
-      card.classList.remove("hidden");
       document.getElementById("activeExamTitle").textContent = exam.title;
-      document.getElementById("activeExamDesc").textContent = exam.section || "";
-
-      const container = document.getElementById("questionsContainer");
+      document.getElementById("activeExamDesc").textContent = exam.section || "اختر الإجابة الصحيحة لكل سؤال:";
       container.innerHTML = "";
 
-      (exam.questions || []).forEach((q, qIdx) => {
-        const box = document.createElement("div");
-        box.className = "question-box";
-        box.innerHTML = `<strong>سؤال ${qIdx + 1}: ${escapeHtml(q.text)}</strong>`;
-
-        (q.options || []).forEach((opt, oIdx) => {
-          const row = document.createElement("label");
-          row.className = "option-row";
-          row.innerHTML = `
-            <input type="radio" name="q_${qIdx}" value="${oIdx}" required />
-            <span>${escapeHtml(opt)}</span>
-          `;
-          box.appendChild(row);
-        });
-
-        container.appendChild(box);
+      (exam.questions || []).forEach((q, qIndex) => {
+        const qDiv = document.createElement("div");
+        qDiv.className = "question-box";
+        const optionsHtml = (q.options || []).map((optText, oIndex) => `
+          <label class="option-row">
+            <input type="radio" name="q_${qIndex}" value="${oIndex}" required />
+            <span>${escapeHtml(optText)}</span>
+          </label>
+        `).join("");
+        qDiv.innerHTML = `<strong>${qIndex + 1}. ${escapeHtml(q.text)}</strong>${optionsHtml}`;
+        container.appendChild(qDiv);
       });
+
+      card.classList.remove("hidden");
     }
 
     async function submitExam(event) {
       event.preventDefault();
-      const name = document.getElementById("studentName").value.trim();
-      const grade = document.getElementById("studentGradeSelect").value;
+      const studentName = document.getElementById("studentName").value.trim();
+      const className = document.getElementById("studentGradeSelect").value;
       const section = document.getElementById("studentSectionSelect").value;
       const examId = document.getElementById("examSelect").value;
-      const resultBox = document.getElementById("submitResult");
+      const resBox = document.getElementById("submitResult");
       const btn = document.getElementById("submitBtn");
 
       const exam = exams.find(e => String(e.id) === String(examId));
-      if (!name || !section || !exam) {
-        resultBox.innerHTML = '<div class="alert alert-danger">يرجى إكمال الاسم والشعبة واختيار الامتحان.</div>';
+      if (!studentName || !section || !exam) {
+        resBox.innerHTML = '<div class="alert alert-danger">يرجى إكمال الاسم والشعبة واختيار الامتحان.</div>';
         return;
       }
 
@@ -691,17 +686,17 @@
       const total = (exam.questions || []).length;
       const details = [];
 
-      (exam.questions || []).forEach((q, qIdx) => {
-        const checked = document.querySelector(`input[name="q_${qIdx}"]:checked`);
+      (exam.questions || []).forEach((q, qIndex) => {
+        const checked = document.querySelector(`input[name="q_${qIndex}"]:checked`);
         const chosen = checked ? Number(checked.value) : -1;
         const ok = chosen === Number(q.correct);
         if (ok) score += 1;
-        details.push(`س${qIdx + 1}: ${ok ? "✓" : "✗"}`);
+        details.push(`س${qIndex + 1}: ${ok ? "✓" : "✗"}`);
       });
 
       const record = {
-        studentName: name,
-        grade: grade,
+        studentName: studentName,
+        grade: className,
         section: section,
         examTitle: exam.title,
         score: `${score}/${total}`,
@@ -722,9 +717,9 @@
           headers: { "Content-Type": "text/plain" },
           body: JSON.stringify({ type: "submit_score", record: record })
         });
-        resultBox.innerHTML = `<div class="alert alert-success">تم إرسال إجاباتك بنجاح! درجتك هي: <strong>${score} من ${total}</strong></div>`;
+        resBox.innerHTML = `<div class="alert alert-success">تم إرسال إجاباتك بنجاح! درجتك هي: <strong>${score} من ${total}</strong></div>`;
       } catch (e) {
-        resultBox.innerHTML = `<div class="alert alert-warn">تم تصحيح إجابتك محلياً (${score}/${total}) ولكن تعذر الإرسال للسيرفر.</div>`;
+        resBox.innerHTML = `<div class="alert alert-warn">تم تصحيح إجابتك محلياً (${score}/${total}) ولكن تعذر الإرسال للسيرفر.</div>`;
       } finally {
         btn.disabled = false;
         btn.textContent = "إرسال الإجابات وتصحيح النتيجة";
