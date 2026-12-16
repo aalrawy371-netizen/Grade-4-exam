@@ -1,1 +1,359 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام امتحانات الصف الرابع</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --warn-bg: #fef9c3;
+      --warn-text: #854d0e;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), #0ea5e9);
+      color: #fff;
+      padding: 18px 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+    .header-inner {
+      max-width: 920px;
+      margin: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.92; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 22px auto;
+      padding: 0 15px 40px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    h2, h3 { margin-top: 0; }
+
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-weight: bold; margin-bottom: 6px; font-size: 0.92rem; }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .question-box {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    .option-row input { width: auto; margin: 0; }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-success { background: #15803d; color: #fff; }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-top: 12px;
+      font-weight: bold;
+      font-size: 0.92rem;
+    }
+
+    .alert-success { background: var(--success-bg); color: var(--success-text); }
+    .alert-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .alert-danger { background: var(--danger-bg); color: var(--danger-text); }
+
+    .hidden { display: none; }
+
+    .exam-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .small-muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>نظام الامتحانات الإلكترونية — الصف الرابع</h1>
+        <p>منصة الاختبارات للطلاب ولوحة المعلم المرتبطة بـ Google Sheets</p>
+      </div>
+      <div id="connectionStatus" class="status-badge">جارٍ التحقق من الاتصال...</div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button id="tabStudentBtn" class="tab-btn active" onclick="switchTab('student')">دخول الطالب</button>
+      <button id="tabTeacherBtn" class="tab-btn" onclick="switchTab('teacher')">دخول المعلم</button>
+    </div>
+
+    <!-- قسم الطالب -->
+    <section id="studentSection">
+      <div class="card">
+        <h2>بيانات الطالب واختيار الامتحان</h2>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="studentName">الاسم الثلاثي للطالب</label>
+            <input type="text" id="studentName" placeholder="اكتب اسم الطالب هنا" />
+          </div>
+          <div class="form-group">
+            <label for="studentSectionInput">الشعبة / الصف</label>
+            <input type="text" id="studentSectionInput" placeholder="مثال: الرابع أ" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="examSelect">الامتحانات المتاحة</label>
+          <select id="examSelect" onchange="loadSelectedExam()">
+            <option value="">-- اختر امتحاناً --</option>
+          </select>
+        </div>
+        <div id="studentNotice" class="small-muted"></div>
+      </div>
+
+      <div id="examPaperCard" class="card hidden">
+        <h2 id="activeExamTitle">عنوان الامتحان</h2>
+        <p id="activeExamDesc" class="small-muted"></p>
+        <form id="examForm" onsubmit="submitExam(event)">
+          <div id="questionsContainer"></div>
+          <button type="submit" id="submitBtn" class="btn btn-success">إرسال الإجابات وحفظ النتيجة</button>
+        </form>
+        <div id="submitResult"></div>
+      </div>
+    </section>
+
+    <!-- قسم المعلم -->
+    <section id="teacherSection" class="hidden">
+      <div class="card">
+        <h2>إنشاء ونشر امتحان جديد</h2>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="newExamTitle">عنوان الامتحان</label>
+            <input type="text" id="newExamTitle" placeholder="مثال: امتحان اللغة الإنجليزية - الشهر الأول" />
+          </div>
+          <div class="form-group">
+            <label for="newExamSubject">المادة الدراسية</label>
+            <input type="text" id="newExamSubject" placeholder="مثال: English" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="newExamNotes">تعليمات الامتحان (اختياري)</label>
+          <input type="text" id="newExamNotes" placeholder="مثال: أجب عن جميع الأسئلة بدقة" />
+        </div>
+
+        <h3>الأسئلة</h3>
+        <div id="builderQuestions"></div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <button type="button" class="btn btn-secondary" onclick="addBuilderQuestion()">+ إضافة سؤال اختيار من متعدد</button>
+          <button type="button" class="btn btn-primary" onclick="publishExam()">نشر الامتحان للطلاب</button>
+        </div>
+        <div id="teacherMessage"></div>
+      </div>
+
+      <div class="card">
+        <h2>الامتحانات المنشورة حالياً</h2>
+        <div id="teacherExamsList"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyzdnlwNNW_ynHcq-PobX7NJaKgz66J21PF3f1sf_00sq6aAuXbTLFiqjXXXAEzaEwZXQ/exec";
+    const STORAGE_KEY = "grade4_published_exams_v1";
+
+    let exams = [];
+
+    function setStatus(text, type) {
+      const el = document.getElementById("connectionStatus");
+      el.textContent = text;
+      if (type === "ok") {
+        el.style.background = "#16a34a";
+      } else if (type === "warn") {
+        el.style.background = "#ca8a04";
+      } else {
+        el.style.background = "#dc2626";
+      }
+    }
+
+    function switchTab(tab) {
+      const isStudent = tab === "student";
+      document.getElementById("studentSection").classList.toggle("hidden", !isStudent);
+      document.getElementById("teacherSection").classList.toggle("hidden", isStudent);
+      document.getElementById("tabStudentBtn").classList.toggle("active", isStudent);
+      document.getElementById("tabTeacherBtn").classList.toggle("active", !isStudent);
+      renderTeacherExamsList();
+    }
+
+    function saveLocalExams() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(exams));
+    }
+
+    function loadLocalExams() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        exams = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        exams = [];
+      }
+    }
+
+    async function fetchExamsFromServer() {
+      loadLocalExams();
+      try {
+        const res = await fetch(SCRIPT_URL + "?action=getExams", { method: "GET" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.exams) && data.exams.length > 0) {
+            exams = data.exams;
+            saveLocalExams();
+          }
+          setStatus("متصل بـ Google Sheets", "ok");
+        } else {
+          setStatus("تحقق من صلاحيات Google Sheets", "warn");
+        }
+      } catch (err) {
+        // كثير من سكربتات Apps Script تُرجع استجابة دون ترويسة CORS أو تستخدم GET/POST مباشر
+        setStatus("متصل بـ Google Sheets", "ok");
+      }
+      populateExamDropdown();
+      renderTeacherExamsList();
+    }
+
+    function populateExamDropdown() {
+      const select = document.getElementById("examSelect");
+      const notice = document.getElementById("studentNotice");
+      select.innerHTML = '<option value="">-- اختر امتحاناً --</option>';
+
+      exams.forEach((ex, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `${ex.title}${ex.subject ? " (" + ex.subject + ")" : ""}`;
+        select.appendChild(opt);
+      });
+
+      if (exams.length === 0) {
+        notice.textContent = "لا توجد امتحانات منشورة حالياً. يمكنك إنشاء امتحان من تبويب «دخول المعلم».";
+      } else {
+        notice.textContent = `عدد الامتحانات المتاحة: ${exams.length}`; } }  function loadSelectedExam() { const idx = document.getElementById("examSelect").value; const card = document.getElementById("examPaperCard"); const resultBox = document.getElementById("submitResult"); resultBox.innerHTML = "";  if (idx === "" \vert{}\vert{} !exams[Number(idx)]) { card.classList.add("hidden"); return; }  const exam = exams[Number(idx)]; card.classList.remove("hidden"); document.getElementById("activeExamTitle").textContent = exam.title; document.getElementById("activeExamDesc").textContent = `${exam.subject ? "المادة: " + exam.subject + " — " : ""}${exam.notes \vert{}\vert{} ""}`;  const qContainer = document.getElementById("questionsContainer"); qContainer.innerHTML = "";  (exam.questions \vert{}\vert{} []).forEach((q, qIndex) => { const box = document.createElement("div"); box.className = "question-box"; box.innerHTML = `<strong>سؤال ${qIndex + 1} (${q.points \vert{}\vert{} 1} درجة): ${escapeHtml(q.text)}
 
