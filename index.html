@@ -1,770 +1,576 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نظام امتحانات الصف الرابع</title>
-  <style>
-    :root {
-      --primary: #1d4ed8;
-      --primary-dark: #1e40af;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --success-bg: #dcfce7;
-      --success-text: #166534;
-      --warn-bg: #fef9c3;
-      --warn-text: #854d0e;
-      --danger-bg: #fee2e2;
-      --danger-text: #991b1b;
-    }
-
-    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-
-    header {
-      background: linear-gradient(135deg, var(--primary), #0ea5e9);
-      color: #fff;
-      padding: 18px 20px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-    }
-
-    .header-inner {
-      max-width: 980px;
-      margin: auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    header h1 { margin: 0; font-size: 1.35rem; }
-    header p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.92; }
-
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: bold;
-      background: #16a34a;
-      color: #fff;
-    }
-
-    .container {
-      max-width: 980px;
-      margin: 22px auto;
-      padding: 0 15px 50px;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      padding: 10px 18px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: bold;
-      font-size: 0.95rem;
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 18px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    }
-
-    h2, h3 { margin-top: 0; }
-
-    .form-group { margin-bottom: 14px; }
-    label { display: block; font-weight: bold; margin-bottom: 6px; font-size: 0.92rem; }
-
-    input[type="text"],
-    input[type="number"],
-    input[type="password"],
-    select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      background: #fff;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-
-    .question-box {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-
-    .option-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: #fff;
-      border: 1px solid var(--border);
-      margin-top: 8px;
-      cursor: pointer;
-    }
-
-    .option-row input { width: auto; margin: 0; }
-
-    .btn {
-      border: none;
-      border-radius: 9px;
-      padding: 10px 18px;
-      font-size: 0.95rem;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-secondary { background: #e2e8f0; color: var(--text); }
-    .btn-success { background: #15803d; color: #fff; }
-    .btn-danger { background: #dc2626; color: #fff; }
-
-    .alert {
-      padding: 12px 14px;
-      border-radius: 10px;
-      margin-top: 12px;
-      font-weight: bold;
-      font-size: 0.92rem;
-    }
-
-    .alert-success { background: var(--success-bg); color: var(--success-text); }
-    .alert-warn { background: var(--warn-bg); color: var(--warn-text); }
-    .alert-danger { background: var(--danger-bg); color: var(--danger-text); }
-
-    .hidden { display: none !important; }
-
-    .exam-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .small-muted { color: var(--muted); font-size: 0.85rem; }
-
-    .table-wrap {
-      overflow-x: auto;
-      margin-top: 10px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-
-    th, td {
-      border: 1px solid var(--border);
-      padding: 9px 10px;
-      text-align: right;
-    }
-
-    th {
-      background: #eff6ff;
-      color: var(--primary-dark);
-      font-weight: bold;
-    }
-
-    .lock-box {
-      max-width: 420px;
-      margin: 10px auto;
-      text-align: center;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نظام امتحانات الصف الرابع</title>
+<style>
+:root {
+--primary:#1d4ed8;
+--bg:#f1f5f9;
+--text:#0f172a;
+--border:#e2e8f0;
+}
+*{box-sizing:border-box;font-family:Tahoma,Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);line-height:1.7}
+header{background:linear-gradient(135deg,#1d4ed8,#0ea5e9);color:white;padding:20px}
+.header-inner,.container{max-width:980px;margin:auto}
+header h1{margin:0;font-size:22px}
+header p{margin:5px 0}
+.status{display:inline-block;background:#16a34a;padding:5px 12px;border-radius:20px;font-size:13px}
+.container{padding:18px 14px 50px}
+.tabs{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+button{border:0;border-radius:9px;padding:10px 17px;font-size:15px;font-weight:bold;cursor:pointer}
+.tab-btn{background:white;border:1px solid var(--border)}
+.tab-btn.active,.primary{background:var(--primary);color:white}
+.success{background:#15803d;color:white}
+.danger{background:#dc2626;color:white}
+.secondary{background:#e2e8f0;color:#0f172a}
+.card{background:white;border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:17px;box-shadow:0 2px 8px #00000008}
+h2,h3{margin-top:0}
+label{display:block;font-weight:bold;margin-bottom:5px}
+input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;background:white}
+.form-group{margin-bottom:13px}
+.grid-3,.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.question-box{background:#f8fafc;border:1px solid var(--border);padding:14px;border-radius:10px;margin:12px 0}
+.option-row{display:flex;gap:9px;align-items:center;background:white;border:1px solid var(--border);padding:9px;margin-top:8px;border-radius:8px}
+.option-row input{width:auto}
+.hidden{display:none!important}
+.alert{padding:12px;border-radius:9px;margin-top:12px;font-weight:bold}
+.alert-success{background:#dcfce7;color:#166534}
+.alert-warn{background:#fef9c3;color:#854d0e}
+.alert-danger{background:#fee2e2;color:#991b1b}
+.exam-item{border:1px solid var(--border);border-radius:9px;padding:12px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.small-muted{color:#64748b;font-size:13px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:700px;font-size:13px}
+th,td{border:1px solid var(--border);padding:9px;text-align:right}
+th{background:#eff6ff;color:#1e40af}
+.lock-box{max-width:430px;margin:15px auto;text-align:center}
+</style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div>
-        <h1>نظام الامتحانات الإلكترونية — الصف الرابع</h1>
-        <p>منصة الاختبارات للطلاب وسجل الدرجات المرتبط بـ Google Sheets</p>
-      </div>
-      <div id="connectionStatus" class="status-badge">متصل بـ Google Sheets</div>
-    </div>
-  </header>
 
-  <div class="container">
-    <div class="tabs">
-      <button type="button" id="tabStudentBtn" class="tab-btn active" onclick="switchTab('student')">دخول الطالب</button>
-      <button type="button" id="tabTeacherBtn" class="tab-btn" onclick="switchTab('teacher')">دخول المعلم</button>
-    </div>
+<header>
+<div class="header-inner">
+<h1>نظام الامتحانات الإلكترونية — الصف الرابع</h1>
+<p>منصة الاختبارات وسجل الدرجات المرتبط بـ Google Sheets</p>
+<span id="connectionStatus" class="status">جاري الاتصال...</span>
+</div>
+</header>
 
-    <!-- قسم الطالب -->
-    <section id="studentSection">
-      <div class="card">
-        <h2>بيانات الطالب واختيار الامتحان</h2>
-        <div class="grid-3">
-          <div class="form-group">
-            <label for="studentName">الاسم الثلاثي للطالب</label>
-            <input type="text" id="studentName" placeholder="اكتب اسم الطالب الثلاثي" />
-          </div>
+<div class="container">
 
-          <div class="form-group">
-            <label for="studentGradeSelect">الصف</label>
-            <select id="studentGradeSelect">
-              <option value="الرابع الابتدائي">الرابع الابتدائي</option>
-            </select>
-          </div>
+<div class="tabs">
+<button id="tabStudentBtn" class="tab-btn active" onclick="switchTab('student')">دخول الطالب</button>
+<button id="tabTeacherBtn" class="tab-btn" onclick="switchTab('teacher')">دخول المعلم</button>
+</div>
 
-          <div class="form-group">
-            <label for="studentSectionSelect">الشعبة</label>
-            <select id="studentSectionSelect">
-              <option value="">-- اختر الشعبة --</option>
-              <option value="أ">شعبة أ</option>
-              <option value="ب">شعبة ب</option>
-              <option value="ج">شعبة ج</option>
-              <option value="د">شعبة د</option>
-            </select>
-          </div>
-        </div>
+<section id="studentSection">
+<div class="card">
+<h2>بيانات الطالب واختيار الامتحان</h2>
+<div class="grid-3">
+<div class="form-group">
+<label>الاسم الثلاثي للطالب</label>
+<input id="studentName" type="text" placeholder="اكتب اسم الطالب">
+</div>
+<div class="form-group">
+<label>الصف</label>
+<select id="studentGradeSelect">
+<option value="الرابع الابتدائي">الرابع الابتدائي</option>
+</select>
+</div>
+<div class="form-group">
+<label>الشعبة</label>
+<select id="studentSectionSelect">
+<option value="">-- اختر الشعبة --</option>
+<option value="أ">شعبة أ</option>
+<option value="ب">شعبة ب</option>
+<option value="ج">شعبة ج</option>
+<option value="د">شعبة د</option>
+</select>
+</div>
+</div>
+<div class="form-group">
+<label>الامتحانات المتاحة</label>
+<select id="examSelect" onchange="loadSelectedExam()">
+<option value="">-- اختر امتحاناً --</option>
+</select>
+</div>
+<div id="studentNotice" class="small-muted"></div>
+</div>
 
-        <div class="form-group">
-          <label for="examSelect">الامتحانات المتاحة</label>
-          <select id="examSelect" onchange="loadSelectedExam()">
-            <option value="">-- اختر امتحاناً --</option>
-          </select>
-        </div>
-        <div id="studentNotice" class="small-muted"></div>
-      </div>
+<div id="examPaperCard" class="card hidden">
+<h2 id="activeExamTitle"></h2>
+<p id="activeExamDesc" class="small-muted"></p>
+<form id="examForm" onsubmit="submitExam(event)">
+<div id="questionsContainer"></div>
+<button id="submitBtn" class="success" type="submit">إرسال الإجابات وتصحيح النتيجة</button>
+</form>
+<div id="submitResult"></div>
+</div>
+</section>
 
-      <div id="examPaperCard" class="card hidden">
-        <h2 id="activeExamTitle">عنوان الامتحان</h2>
-        <p id="activeExamDesc" class="small-muted"></p>
-        <form id="examForm" onsubmit="submitExam(event)">
-          <div id="questionsContainer"></div>
-          <button type="submit" id="submitBtn" class="btn btn-success">إرسال الإجابات وتصحيح النتيجة</button>
-        </form>
-        <div id="submitResult"></div>
-      </div>
-    </section>
+<section id="teacherSection" class="hidden">
+<div id="teacherLockCard" class="card lock-box">
+<h2>دخول المعلم</h2>
+<p class="small-muted">أدخل الرمز السري لفتح لوحة إدارة الامتحانات والدرجات.</p>
+<div class="form-group">
+<label>الرمز السري</label>
+<input id="teacherPassInput" type="password" placeholder="الرمز السري" onkeydown="if(event.key==='Enter')unlockTeacherPanel()">
+</div>
+<button class="primary" onclick="unlockTeacherPanel()">دخول إلى اللوحة</button>
+<div id="teacherLockMsg"></div>
+</div>
 
-    <!-- قسم المعلم -->
-    <section id="teacherSection" class="hidden">
-      <div id="teacherLockCard" class="card lock-box">
-        <h2>دخول المعلم</h2>
-        <p class="small-muted">أدخل الرمز السري الخاص بالمعلم لفتح لوحة الامتحانات وسجل درجات الصف الرابع</p>
-        <div class="form-group">
-          <label for="teacherPassInput">الرمز السري</label>
-          <input type="password" id="teacherPassInput" placeholder="اكتب الرمز السري هنا" onkeydown="if(event.key==='Enter') unlockTeacherPanel()" />
-        </div>
-        <button type="button" class="btn btn-primary" onclick="unlockTeacherPanel()">دخول إلى اللوحة</button>
-        <div id="teacherLockMsg"></div>
-      </div>
+<div id="teacherDashboard" class="hidden">
 
-      <div id="teacherDashboard" class="hidden">
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-            <h2 style="margin:0;">إنشاء ونشر امتحان جديد</h2>
-            <button type="button" class="btn btn-secondary" onclick="lockTeacherPanel()">قفل لوحة المعلم</button>
-          </div>
+<div class="card">
+<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+<h2>إنشاء ونشر امتحان جديد</h2>
+<button class="secondary" onclick="lockTeacherPanel()">قفل لوحة المعلم</button>
+</div>
 
-          <div class="grid-3" style="margin-top:14px;">
-            <div class="form-group">
-              <label for="newExamTitle">عنوان الامتحان</label>
-              <input type="text" id="newExamTitle" placeholder="مثال: امتحان اللغة الإنجليزية - الشهر الأول" />
-            </div>
-            <div class="form-group">
-              <label for="newExamSubject">المادة الدراسية</label>
-              <select id="newExamSubject">
-                <option value="English">اللغة الإنجليزية (English)</option>
-                <option value="العلوم">العلوم</option>
-                <option value="الرياضيات">الرياضيات</option>
-                <option value="اللغة العربية">اللغة العربية</option>
-                <option value="التربية الإسلامية">التربية الإسلامية</option>
-                <option value="الاجتماعيات">الاجتماعيات</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="newExamNotes">تعليمات الامتحان (اختياري)</label>
-              <input type="text" id="newExamNotes" placeholder="اختر الإجابة الصحيحة لكل سؤال" />
-            </div>
-          </div>
+<div class="grid-3">
+<div class="form-group">
+<label>عنوان الامتحان</label>
+<input id="newExamTitle" placeholder="عنوان الامتحان">
+</div>
+<div class="form-group">
+<label>المادة الدراسية</label>
+<select id="newExamSubject">
+<option value="English">اللغة الإنجليزية</option>
+<option value="العلوم">العلوم</option>
+<option value="الرياضيات">الرياضيات</option>
+<option value="اللغة العربية">اللغة العربية</option>
+<option value="التربية الإسلامية">التربية الإسلامية</option>
+<option value="الاجتماعيات">الاجتماعيات</option>
+</select>
+</div>
+<div class="form-group">
+<label>تعليمات الامتحان</label>
+<input id="newExamNotes" placeholder="تعليمات اختيارية">
+</div>
+</div>
 
-          <h3>الأسئلة (اختيار من متعدد)</h3>
-          <div id="builderQuestions"></div>
+<h3>الأسئلة (اختيار من متعدد)</h3>
+<div id="builderQuestions"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button class="secondary" onclick="addBuilderQuestion()" type="button">+ إضافة سؤال</button>
+<button class="primary" onclick="publishExam()" type="button" id="publishBtn">نشر الامتحان للطلاب</button>
+</div>
+<div id="teacherMessage"></div>
+</div>
 
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
-            <button type="button" class="btn btn-secondary" onclick="addBuilderQuestion()">+ إضافة سؤال</button>
-            <button type="button" class="btn btn-primary" onclick="publishExam()">نشر الامتحان للطلاب</button>
-          </div>
-          <div id="teacherMessage"></div>
-        </div>
+<div class="card">
+<h2>الامتحانات المنشورة حالياً</h2>
+<div id="teacherExamsList"></div>
+</div>
 
-        <div class="card">
-          <h2>الامتحانات المنشورة حالياً</h2>
-          <div id="teacherExamsList"></div>
-        </div>
+<div class="card">
+<h2>سجل درجات طلاب الصف الرابع</h2>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+<select id="filterSectionSelect" onchange="renderRecordsTable()" style="max-width:180px">
+<option value="ALL">كل الشعب</option>
+<option value="أ">شعبة أ</option>
+<option value="ب">شعبة ب</option>
+<option value="ج">شعبة ج</option>
+<option value="د">شعبة د</option>
+</select>
+<button class="secondary" onclick="syncRecordsFromServer()">تحديث السجل</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>#</th><th>اسم الطالب</th><th>الصف</th><th>الشعبة</th>
+<th>الامتحان</th><th>الدرجة</th><th>تفاصيل الإجابات</th><th>الوقت</th>
+</tr>
+</thead>
+<tbody id="recordsTableBody">
+<tr><td colspan="8">لا توجد درجات مسجلة بعد.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+</div>
 
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-            <h2 style="margin:0;">سجل طلاب الصف الرابع (الدرجات والتصحيح التلقائي)</h2>
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-              <select id="filterSectionSelect" onchange="renderRecordsTable()" style="width:auto;">
-                <option value="ALL">كل الشعب</option>
-                <option value="أ">شعبة أ</option>
-                <option value="ب">شعبة ب</option>
-                <option value="ج">شعبة ج</option>
-                <option value="د">شعبة د</option>
-              </select>
-              <button type="button" class="btn btn-secondary" onclick="syncRecordsFromServer()">تحديث السجل</button>
-            </div>
-          </div>
+<script>
+/* رابط Google Apps Script الجديد */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzOqaVt5dZNmzKt-3Uq0sgjpS7TPNPBDPS8DPO3-gPPsP74oPrXilydXmEQNEZBlu5bLQ/exec";
 
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>اسم الطالب</th>
-                  <th>الصف</th>
-                  <th>الشعبة</th>
-                  <th>الامتحان</th>
-                  <th>الدرجة</th>
-                  <th>تفاصيل الإجابات</th>
-                  <th>الوقت</th>
-                </tr>
-              </thead>
-              <tbody id="recordsTableBody">
-                <tr><td colspan="8" class="small-muted">لا توجد درجات مسجلة بعد.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
+const TEACHER_PASSCODE = "990129";
+const EXAMS_STORAGE_KEY = "grade4_published_exams_v2";
+const RECORDS_STORAGE_KEY = "grade4_student_records_v2";
+const TEACHER_UNLOCK_KEY = "grade4_teacher_unlocked_v2";
 
-  <script>
-    const TEACHER_PASSCODE = "990129";
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwpbL6h6OcGrQ89W1p-fPC1LgB_W-theVNGmErxD7GUMSIC7T-40C0640RTeaQpuYnY/exec";
-    const EXAMS_STORAGE_KEY = "grade4_published_exams_v2";
-    const RECORDS_STORAGE_KEY = "grade4_student_records_v2";
-    const TEACHER_UNLOCK_KEY = "grade4_teacher_unlocked_v2";
+let exams = [];
+let studentRecords = [];
 
-    let exams = [];
-    let studentRecords = [];
+function escapeHtml(value) {
+return String(value ?? "").replace(/[&<>"']/g, c => ({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+function setStatus(message, ok) {
+const el = document.getElementById("connectionStatus");
+el.textContent = message;
+el.style.background = ok ? "#16a34a" : "#b45309";
+}
 
-    function setStatus(text, type) {
-      const el = document.getElementById("connectionStatus");
-      if (!el) return;
-      el.textContent = text;
-      if (type === "ok") {
-        el.style.background = "#16a34a";
-      } else if (type === "warn") {
-        el.style.background = "#ca8a04";
-      } else {
-        el.style.background = "#dc2626";
-      }
-    }
+async function postData(payload) {
+await fetch(SCRIPT_URL, {
+method:"POST",
+mode:"no-cors",
+headers:{"Content-Type":"text/plain;charset=utf-8"},
+body:JSON.stringify(payload)
+});
+}
 
-    function switchTab(tab) {
-      const isStudent = tab === "student";
-      document.getElementById("studentSection").classList.toggle("hidden", !isStudent);
-      document.getElementById("teacherSection").classList.toggle("hidden", isStudent);
-      document.getElementById("tabStudentBtn").classList.toggle("active", isStudent);
-      document.getElementById("tabTeacherBtn").classList.toggle("active", !isStudent);
+async function getData(action="") {
+const url = SCRIPT_URL + (action ? "?action="+encodeURIComponent(action)+"&" : "?") + "t="+Date.now();
+const response = await fetch(url);
+if (!response.ok) throw new Error("HTTP "+response.status);
+return await response.json();
+}
 
-      if (!isStudent) {
-        checkTeacherSession();
-      }
-    }
+function switchTab(tab) {
+const student = tab === "student";
+document.getElementById("studentSection").classList.toggle("hidden",!student);
+document.getElementById("teacherSection").classList.toggle("hidden",student);
+document.getElementById("tabStudentBtn").classList.toggle("active",student);
+document.getElementById("tabTeacherBtn").classList.toggle("active",!student);
+if (!student) checkTeacherSession();
+}
 
-    function checkTeacherSession() {
-      const unlocked = sessionStorage.getItem(TEACHER_UNLOCK_KEY) === "1";
-      document.getElementById("teacherLockCard").classList.toggle("hidden", unlocked);
-      document.getElementById("teacherDashboard").classList.toggle("hidden", !unlocked);
-      if (unlocked) {
-        if (document.getElementById("builderQuestions").children.length === 0) {
-          addBuilderQuestion();
-        }
-        renderTeacherExamsList();
-        syncRecordsFromServer();
-      }
-    }
+function checkTeacherSession() {
+const unlocked = sessionStorage.getItem(TEACHER_UNLOCK_KEY)==="1";
+document.getElementById("teacherLockCard").classList.toggle("hidden",unlocked);
+document.getElementById("teacherDashboard").classList.toggle("hidden",!unlocked);
+if (unlocked) {
+if (!document.querySelector(".builder-q")) addBuilderQuestion();
+renderTeacherExamsList();
+syncRecordsFromServer();
+}
+}
 
-    function unlockTeacherPanel() {
-      const input = document.getElementById("teacherPassInput").value.trim();
-      const msg = document.getElementById("teacherLockMsg");
-      if (input === TEACHER_PASSCODE) {
-        sessionStorage.setItem(TEACHER_UNLOCK_KEY, "1");
-        msg.innerHTML = "";
-        document.getElementById("teacherPassInput").value = "";
-        checkTeacherSession();
-      } else {
-        msg.innerHTML = '<div class="alert alert-danger">الرمز السري غير صحيح.</div>';
-      }
-    }
+function unlockTeacherPanel() {
+const value = document.getElementById("teacherPassInput").value.trim();
+if (value === TEACHER_PASSCODE) {
+sessionStorage.setItem(TEACHER_UNLOCK_KEY,"1");
+document.getElementById("teacherLockMsg").innerHTML="";
+document.getElementById("teacherPassInput").value="";
+checkTeacherSession();
+} else {
+document.getElementById("teacherLockMsg").innerHTML='<div class="alert alert-danger">الرمز السري غير صحيح.</div>';
+}
+}
 
-    function lockTeacherPanel() {
-      sessionStorage.removeItem(TEACHER_UNLOCK_KEY);
-      checkTeacherSession();
-    }
+function lockTeacherPanel() {
+sessionStorage.removeItem(TEACHER_UNLOCK_KEY);
+checkTeacherSession();
+}
 
-    function addBuilderQuestion() {
-      const container = document.getElementById("builderQuestions");
-      const idx = container.children.length + 1;
-      const div = document.createElement("div");
-      div.className = "question-box builder-q";
-      div.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <strong>السؤال ${idx}</strong>
-          <button type="button" class="btn btn-danger" style="padding:4px 10px; font-size:0.8rem;" onclick="this.closest('.builder-q').remove()">حذف</button>
-        </div>
-        <div class="form-group">
-          <input type="text" class="q-text" placeholder="اكتب نص السؤال هنا..." />
-        </div>
-        <div class="grid-2">
-          <input type="text" class="q-opt" placeholder="الاختيار الأول (A)" />
-          <input type="text" class="q-opt" placeholder="الاختيار الثاني (B)" />
-          <input type="text" class="q-opt" placeholder="الاختيار الثالث (C)" />
-          <input type="text" class="q-opt" placeholder="الاختيار الرابع (D)" />
-        </div>
-        <div class="form-group" style="margin-top:10px; margin-bottom:0;">
-          <label>الإجابة الصحيحة:</label>
-          <select class="q-correct">
-            <option value="0">الاختيار الأول (A)</option>
-            <option value="1">الاختيار الثاني (B)</option>
-            <option value="2">الاختيار الثالث (C)</option>
-            <option value="3">الاختيار الرابع (D)</option>
-          </select>
-        </div>
-      `;
-      container.appendChild(div);
-    }
+function addBuilderQuestion() {
+const container = document.getElementById("builderQuestions");
+const div = document.createElement("div");
+div.className = "question-box builder-q";
+div.innerHTML = `
+<div style="display:flex;justify-content:space-between;align-items:center">
+<strong>سؤال جديد</strong>
+<button type="button" class="danger" onclick="this.closest('.builder-q').remove()">حذف</button>
+</div>
+<div class="form-group">
+<input class="q-text" placeholder="اكتب نص السؤال">
+</div>
+<div class="grid-2">
+<input class="q-opt" placeholder="الاختيار الأول (A)">
+<input class="q-opt" placeholder="الاختيار الثاني (B)">
+<input class="q-opt" placeholder="الاختيار الثالث (C)">
+<input class="q-opt" placeholder="الاختيار الرابع (D)">
+</div>
+<div class="form-group">
+<label>الإجابة الصحيحة</label>
+<select class="q-correct">
+<option value="0">الاختيار الأول (A)</option>
+<option value="1">الاختيار الثاني (B)</option>
+<option value="2">الاختيار الثالث (C)</option>
+<option value="3">الاختيار الرابع (D)</option>
+</select>
+</div>`;
+container.appendChild(div);
+}
 
-    async function publishExam() {
-      const title = document.getElementById("newExamTitle").value.trim();
-      const subject = document.getElementById("newExamSubject").value;
-      const notes = document.getElementById("newExamNotes").value.trim();
-      const msg = document.getElementById("teacherMessage");
+async function publishExam() {
+const msg = document.getElementById("teacherMessage");
+const title = document.getElementById("newExamTitle").value.trim();
+const subject = document.getElementById("newExamSubject").value;
+const notes = document.getElementById("newExamNotes").value.trim();
 
-      if (!title) {
-        msg.innerHTML = '<div class="alert alert-danger">يرجى كتابة عنوان الامتحان.</div>';
-        return;
-      }
+if (!title) {
+msg.innerHTML='<div class="alert alert-danger">يرجى كتابة عنوان الامتحان.</div>';
+return;
+}
 
-      const qBlocks = document.querySelectorAll(".builder-q");
-      const questions = [];
-      for (let i = 0; i < qBlocks.length; i++) {
-        const qText = qBlocks[i].querySelector(".q-text").value.trim();
-        const opts = Array.from(qBlocks[i].querySelectorAll(".q-opt")).map(el => el.value.trim()).filter(Boolean);
-        const correct = parseInt(qBlocks[i].querySelector(".q-correct").value, 10) || 0;
-        if (qText && opts.length >= 2) {
-          questions.push({ text: qText, options: opts, correct: correct });
-        }
-      }
+const questions = [];
+document.querySelectorAll(".builder-q").forEach(block => {
+const text = block.querySelector(".q-text").value.trim();
+const options = Array.from(block.querySelectorAll(".q-opt")).map(x=>x.value.trim());
+const correct = Number(block.querySelector(".q-correct").value);
+if (text && options.every(Boolean)) {
+questions.push({text,options,correct});
+}
+});
 
-      if (questions.length === 0) {
-        msg.innerHTML = '<div class="alert alert-danger">أضف سؤالاً واحداً على الأقل مع خيارين.</div>';
-        return;
-      }
+if (!questions.length) {
+msg.innerHTML='<div class="alert alert-danger">أضف سؤالاً واحداً على الأقل، واكتب الخيارات الأربعة.</div>';
+return;
+}
 
-      const examObj = {
-        id: String(Date.now()),
-        title: `${title} (${subject})`,
-        className: "الرابع الابتدائي",
-        section: notes,
-        questions: questions
-      };
+const exam = {
+id:String(Date.now()),
+title:title+" ("+subject+")",
+className:"الرابع الابتدائي",
+section:notes,
+questions:questions
+};
 
-      msg.innerHTML = '<div class="alert alert-warn">جاري نشر الامتحان وحفظه في Google Sheets...</div>';
+const btn = document.getElementById("publishBtn");
+btn.disabled = true;
+msg.innerHTML='<div class="alert alert-warn">جاري إرسال الامتحان إلى Google Sheets...</div>';
 
-      try {
-        await fetch(SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({
-            type: "save_exam",
-            id: examObj.id,
-            title: examObj.title,
-            className: examObj.className,
-            section: examObj.section,
-            questions: examObj.questions
-          })
-        });
+try {
+await postData({
+type:"save_exam",
+id:exam.id,
+title:exam.title,
+className:exam.className,
+section:exam.section,
+questions:exam.questions
+});
 
-        exams.push(examObj);
-        localStorage.setItem(EXAMS_STORAGE_KEY, JSON.stringify(exams));
-        populateExamDropdown();
-        renderTeacherExamsList();
+await new Promise(resolve=>setTimeout(resolve,1500));
+const data = await getData();
 
-        document.getElementById("newExamTitle").value = "";
-        document.getElementById("newExamNotes").value = "";
-        document.getElementById("builderQuestions").innerHTML = "";
-        addBuilderQuestion();
+if (!data.ok || !Array.isArray(data.exams) ||
+!data.exams.some(x=>String(x.id)===exam.id)) {
+throw new Error("لم يظهر الامتحان في قاعدة البيانات");
+}
 
-        msg.innerHTML = '<div class="alert alert-success">تم نشر الامتحان بنجاح!</div>';
-      } catch (e) {
-        msg.innerHTML = '<div class="alert alert-danger">حدث خطأ أثناء الاتصال بالسيرفر.</div>';
-      }
-    }
+exams = data.exams;
+localStorage.setItem(EXAMS_STORAGE_KEY,JSON.stringify(exams));
+populateExamDropdown();
+renderTeacherExamsList();
 
-    async function loadExamsFromServer() {
-      const notice = document.getElementById("studentNotice");
-      try {
-        setStatus("جاري المزامنة...", "warn");
-        const res = await fetch(`${SCRIPT_URL}?t=${Date.now()}`);
-        const data = await res.json();
-        if (data && data.ok && Array.isArray(data.exams)) {
-          exams = data.exams;
-          localStorage.setItem(EXAMS_STORAGE_KEY, JSON.stringify(exams));
-          setStatus("متصل بـ Google Sheets", "ok");
-        }
-      } catch (e) {
-        const cached = localStorage.getItem(EXAMS_STORAGE_KEY);
-        if (cached) exams = JSON.parse(cached);
-        setStatus("وضع غير متصل (محلي)", "err");
-      }
-      populateExamDropdown();
-      renderTeacherExamsList();
-      if (notice) {
-        notice.textContent = exams.length > 0
-          ? `عدد الامتحانات المتاحة حالياً: ${exams.length}`
-          : "لا توجد امتحانات منشورة بعد.";
-      }
-    }
+document.getElementById("newExamTitle").value="";
+document.getElementById("newExamNotes").value="";
+document.getElementById("builderQuestions").innerHTML="";
+addBuilderQuestion();
 
-    function populateExamDropdown() {
-      const select = document.getElementById("examSelect");
-      if (!select) return;
-      const current = select.value;
-      select.innerHTML = '<option value="">-- اختر امتحاناً --</option>';
-      exams.forEach(ex => {
-        const opt = document.createElement("option");
-        opt.value = String(ex.id);
-        opt.textContent = ex.title;
-        select.appendChild(opt);
-      });
-      if (current) select.value = current;
-    }
+msg.innerHTML='<div class="alert alert-success">تم حفظ الامتحان والتحقق من ظهوره في Google Sheets.</div>';
+} catch (error) {
+msg.innerHTML='<div class="alert alert-danger">تعذر التأكد من حفظ الامتحان. تحقق من نشر Apps Script وصلاحياته واتصال الإنترنت، ثم حدّث الصفحة.</div>';
+} finally {
+btn.disabled=false;
+}
+}
 
-    function renderTeacherExamsList() {
-      const list = document.getElementById("teacherExamsList");
-      if (!list) return;
-      if (exams.length === 0) {
-        list.innerHTML = '<p class="small-muted">لا توجد امتحانات منشورة حالياً.</p>';
-        return;
-      }
-      list.innerHTML = exams.map((ex, idx) => `
-        <div class="exam-item">
-          <div>
-            <strong>${escapeHtml(ex.title)}</strong>
-            <div class="small-muted">عدد الأسئلة: ${(ex.questions || []).length}</div>
-          </div>
-          <button type="button" class="btn btn-danger" onclick="deleteExam(${idx})">حذف</button>
-        </div>
-      `).join("");
-    }
+async function loadExamsFromServer() {
+try {
+setStatus("جاري الاتصال...",false);
+const data = await getData();
+if (!data.ok) throw new Error(data.error || "Server error");
+exams = Array.isArray(data.exams) ? data.exams : [];
+localStorage.setItem(EXAMS_STORAGE_KEY,JSON.stringify(exams));
+setStatus("متصل بـ Google Sheets",true);
+} catch (error) {
+try {
+exams = JSON.parse(localStorage.getItem(EXAMS_STORAGE_KEY)||"[]");
+} catch(e) {exams=[];}
+setStatus("تعذر الاتصال بالسيرفر",false);
+}
+populateExamDropdown();
+renderTeacherExamsList();
+document.getElementById("studentNotice").textContent =
+exams.length ? "عدد الامتحانات المتاحة حالياً: "+exams.length : "لا توجد امتحانات منشورة بعد.";
+}
 
-    async function deleteExam(idx) {
-      const removed = exams.splice(idx, 1)[0];
-      localStorage.setItem(EXAMS_STORAGE_KEY, JSON.stringify(exams));
-      populateExamDropdown();
-      renderTeacherExamsList();
-      if (removed && removed.id) {
-        try {
-          await fetch(SCRIPT_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain" },
-            body: JSON.stringify({ type: "delete_exam", id: removed.id })
-          });
-        } catch (e) {}
-      }
-    }
+function populateExamDropdown() {
+const select = document.getElementById("examSelect");
+const current = select.value;
+select.innerHTML='<option value="">-- اختر امتحاناً --</option>';
+exams.forEach(ex=>{
+const option=document.createElement("option");
+option.value=String(ex.id);
+option.textContent=ex.title;
+select.appendChild(option);
+});
+if (current) select.value=current;
+}
 
-    function loadSelectedExam() {
-      const examId = document.getElementById("examSelect").value;
-      const card = document.getElementById("examPaperCard");
-      const container = document.getElementById("questionsContainer");
-      document.getElementById("submitResult").innerHTML = "";
+function renderTeacherExamsList() {
+const list=document.getElementById("teacherExamsList");
+if (!list) return;
+if (!exams.length) {
+list.innerHTML='<p class="small-muted">لا توجد امتحانات منشورة حالياً.</p>';
+return;
+}
+list.innerHTML=exams.map((ex,index)=>`
+<div class="exam-item">
+<div><strong>${escapeHtml(ex.title)}</strong>
+<div class="small-muted">عدد الأسئلة: ${(ex.questions||[]).length}</div></div>
+<button class="danger" onclick="deleteExam(${index})">حذف</button>
+</div>`).join("");
+}
 
-      const exam = exams.find(e => String(e.id) === String(examId));
-      if (!exam) {
-        card.classList.add("hidden");
-        return;
-      }
+async function deleteExam(index) {
+const exam=exams[index];
+if (!exam) return;
+if (!confirm("هل تريد حذف هذا الامتحان؟")) return;
 
-      document.getElementById("activeExamTitle").textContent = exam.title;
-      document.getElementById("activeExamDesc").textContent = exam.section || "اختر الإجابة الصحيحة لكل سؤال:";
-      container.innerHTML = "";
+try {
+await postData({type:"delete_exam",id:exam.id});
+await new Promise(resolve=>setTimeout(resolve,1000));
+const data=await getData();
+if (!data.ok) throw new Error("تعذر تحديث البيانات");
+exams=data.exams||[];
+localStorage.setItem(EXAMS_STORAGE_KEY,JSON.stringify(exams));
+populateExamDropdown();
+renderTeacherExamsList();
+} catch(error) {
+alert("تعذر التأكد من حذف الامتحان. حدّث الصفحة وتحقق من القائمة.");
+}
+}
 
-      (exam.questions || []).forEach((q, qIndex) => {
-        const qDiv = document.createElement("div");
-        qDiv.className = "question-box";
-        const optionsHtml = (q.options || []).map((optText, oIndex) => `
-          <label class="option-row">
-            <input type="radio" name="q_${qIndex}" value="${oIndex}" required />
-            <span>${escapeHtml(optText)}</span>
-          </label>
-        `).join("");
-        qDiv.innerHTML = `<strong>${qIndex + 1}. ${escapeHtml(q.text)}</strong>${optionsHtml}`;
-        container.appendChild(qDiv);
-      });
+function loadSelectedExam() {
+const id=document.getElementById("examSelect").value;
+const exam=exams.find(x=>String(x.id)===String(id));
+const card=document.getElementById("examPaperCard");
+const container=document.getElementById("questionsContainer");
+document.getElementById("submitResult").innerHTML="";
 
-      card.classList.remove("hidden");
-    }
+if (!exam) {
+card.classList.add("hidden");
+return;
+}
 
-    async function submitExam(event) {
-      event.preventDefault();
-      const studentName = document.getElementById("studentName").value.trim();
-      const className = document.getElementById("studentGradeSelect").value;
-      const section = document.getElementById("studentSectionSelect").value;
-      const examId = document.getElementById("examSelect").value;
-      const resBox = document.getElementById("submitResult");
-      const btn = document.getElementById("submitBtn");
+document.getElementById("activeExamTitle").textContent=exam.title;
+document.getElementById("activeExamDesc").textContent=exam.section||"اختر الإجابة الصحيحة لكل سؤال.";
+container.innerHTML="";
 
-      const exam = exams.find(e => String(e.id) === String(examId));
-      if (!studentName || !section || !exam) {
-        resBox.innerHTML = '<div class="alert alert-danger">يرجى إكمال الاسم والشعبة واختيار الامتحان.</div>';
-        return;
-      }
+(exam.questions||[]).forEach((q,index)=>{
+const div=document.createElement("div");
+div.className="question-box";
+const options=(q.options||[]).map((option,i)=>`
+<label class="option-row">
+<input type="radio" name="q_${index}" value="${i}" required>
+<span>${escapeHtml(option)}</span>
+</label>`).join("");
+div.innerHTML=`<strong>${index+1}. ${escapeHtml(q.text)}</strong>${options}`;
+container.appendChild(div);
+});
+card.classList.remove("hidden");
+}
 
-      let score = 0;
-      const total = (exam.questions || []).length;
-      const details = [];
+async function submitExam(event) {
+event.preventDefault();
 
-      (exam.questions || []).forEach((q, qIndex) => {
-        const checked = document.querySelector(`input[name="q_${qIndex}"]:checked`);
-        const chosen = checked ? Number(checked.value) : -1;
-        const ok = chosen === Number(q.correct);
-        if (ok) score += 1;
-        details.push(`س${qIndex + 1}: ${ok ? "✓" : "✗"}`);
-      });
+const name=document.getElementById("studentName").value.trim();
+const grade=document.getElementById("studentGradeSelect").value;
+const section=document.getElementById("studentSectionSelect").value;
+const examId=document.getElementById("examSelect").value;
+const exam=exams.find(x=>String(x.id)===String(examId));
+const result=document.getElementById("submitResult");
+const btn=document.getElementById("submitBtn");
 
-      const record = {
-        studentName: studentName,
-        grade: className,
-        section: section,
-        examTitle: exam.title,
-        score: `${score}/${total}`,
-        details: details.join(" | "),
-        timestamp: new Date().toLocaleString("ar-IQ")
-      };
+if (!name || !section || !exam) {
+result.innerHTML='<div class="alert alert-danger">يرجى إكمال الاسم والشعبة واختيار الامتحان.</div>';
+return;
+}
 
-      studentRecords.unshift(record);
-      localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(studentRecords));
+let score=0;
+const questions=exam.questions||[];
+const details=[];
 
-      btn.disabled = true;
-      btn.textContent = "جارٍ الإرسال...";
+questions.forEach((q,index)=>{
+const checked=document.querySelector(`input[name="q_${index}"]:checked`);
+const chosen=checked ? Number(checked.value) : -1;
+const correct=chosen===Number(q.correct);
+if (correct) score++;
+details.push("س"+(index+1)+": "+(correct?"صحيح":"خطأ"));
+});
 
-      try {
-        await fetch(SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({ type: "submit_score", record: record })
-        });
-        resBox.innerHTML = `<div class="alert alert-success">تم إرسال إجاباتك بنجاح! درجتك هي: <strong>${score} من ${total}</strong></div>`;
-      } catch (e) {
-        resBox.innerHTML = `<div class="alert alert-warn">تم تصحيح إجابتك محلياً (${score}/${total}) ولكن تعذر الإرسال للسيرفر.</div>`;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "إرسال الإجابات وتصحيح النتيجة";
-      }
-    }
+const record={
+studentName:name,
+grade:grade,
+section:section,
+examTitle:exam.title,
+score:score+"/"+questions.length,
+details:details.join(" | "),
+timestamp:new Date().toLocaleString("ar-IQ")
+};
 
-    async function syncRecordsFromServer() {
-      const cachedRecords = localStorage.getItem(RECORDS_STORAGE_KEY);
-      if (cachedRecords) {
-        try { studentRecords = JSON.parse(cachedRecords) || []; } catch (e) {}
-      }
-      renderRecordsTable();
-    }
+btn.disabled=true;
+btn.textContent="جارٍ إرسال النتيجة...";
 
-    function renderRecordsTable() {
-      const tbody = document.getElementById("recordsTableBody");
-      const filter = document.getElementById("filterSectionSelect").value;
-      if (!tbody) return;
+try {
+await postData({type:"submit_score",record:record});
+result.innerHTML=`<div class="alert alert-success">تم تصحيح إجاباتك. درجتك: <strong>${score} من ${questions.length}</strong>. تم إرسال النتيجة للحفظ، ويمكن التحقق منها في سجل المعلم.</div>`;
+document.getElementById("examForm").reset();
+} catch(error) {
+result.innerHTML=`<div class="alert alert-warn">درجتك ${score} من ${questions.length}. تعذر تأكيد إرسال النتيجة.</div>`;
+}
 
-      const rows = filter === "ALL"
-        ? studentRecords
-        : studentRecords.filter(r => r.section === filter);
+btn.disabled=false;
+btn.textContent="إرسال الإجابات وتصحيح النتيجة";
+}
 
-      if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" class="small-muted">لا توجد درجات مسجلة بعد.</td></tr>';
-        return;
-      }
+async function syncRecordsFromServer() {
+const tbody=document.getElementById("recordsTableBody");
+tbody.innerHTML='<tr><td colspan="8">جاري تحميل سجل الدرجات...</td></tr>';
 
-      tbody.innerHTML = rows.map((r, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td>${escapeHtml(r.studentName)}</td>
-          <td>${escapeHtml(r.grade)}</td>
-          <td>${escapeHtml(r.section)}</td>
-          <td>${escapeHtml(r.examTitle)}</td>
-          <td><strong>${escapeHtml(r.score)}</strong></td>
-          <td>${escapeHtml(r.details || "-")}</td>
-          <td>${escapeHtml(r.timestamp || "-")}</td>
-        </tr>
-      `).join("");
-    }
+try {
+const data=await getData("records");
+if (!data.ok || !Array.isArray(data.records)) throw new Error("Records error");
+studentRecords=data.records;
+localStorage.setItem(RECORDS_STORAGE_KEY,JSON.stringify(studentRecords));
+renderRecordsTable();
+} catch(error) {
+tbody.innerHTML='<tr><td colspan="8">تعذر تحميل السجل من Google Sheets. تحقق من الاتصال والنشر.</td></tr>';
+}
+}
 
-    document.addEventListener("DOMContentLoaded", () => {
-      loadExamsFromServer();
-    });
-  </script>
+function renderRecordsTable() {
+const tbody=document.getElementById("recordsTableBody");
+if (!tbody) return;
+const filter=document.getElementById("filterSectionSelect").value;
+const rows=filter==="ALL" ? studentRecords : studentRecords.filter(r=>r.section===filter);
+
+if (!rows.length) {
+tbody.innerHTML='<tr><td colspan="8">لا توجد درجات مسجلة بعد.</td></tr>';
+return;
+}
+
+tbody.innerHTML=rows.map((r,index)=>`
+<tr>
+<td>${index+1}</td>
+<td>${escapeHtml(r.studentName)}</td>
+<td>${escapeHtml(r.grade)}</td>
+<td>${escapeHtml(r.section)}</td>
+<td>${escapeHtml(r.examTitle)}</td>
+<td><strong>${escapeHtml(r.score)}</strong></td>
+<td>${escapeHtml(r.details||"-")}</td>
+<td>${escapeHtml(r.timestamp||"-")}</td>
+</tr>`).join("");
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+loadExamsFromServer();
+});
+</script>
 </body>
 </html>
