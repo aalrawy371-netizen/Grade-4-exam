@@ -328,7 +328,9 @@ if(type==="match"){
 q.pairs=box.querySelector(".pairs").value.split("\n").map(line=>line.trim()).filter(Boolean).map(line=>{
 let p=line.split("|");return {left:(p[0]||"").trim(),right:(p[1]||"").trim()};
 });
-if(!q.pairs.length||q.pairs.some(p=>!p.left||!p.right))throw Error("اكتب أزواج التوصيل بالشكل: كلمة | معنى.");
+if(!q.pairs.length||q.pairs.some(p=>!p.left||!p.right))throw Error("اكتب أزواج التوصيل بالشكل: كلمة | معنى.");if(!q.pairs.length||q.pairs.some(p=>!p.left||!p.right))throw Error("...");
+q.correct=q.pairs.map(p=>p.right);
+  }
 }
 if(type==="word_order"||type==="drag_drop"){
 q.words=box.querySelector(".words").value.split(",").map(x=>x.trim()).filter(Boolean);
