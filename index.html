@@ -325,27 +325,39 @@ q.correct=Number(box.querySelector(".correct").value);
 if(q.options.length!==4||q.options.some(x=>!x))throw Error("أكمل خيارات سؤال الاختيار من متعدد.");
 }
 if(type==="match"){
-q.pairs=box.querySelector(".pairs").value.split("\n").map(line=>line.trim()).filter(Boolean).map(line=>{
-let p=line.split("|");return {left:(p[0]||"").trim(),right:(p[1]||"").trim()};
+q.pairs=box.querySelector(".pairs").value
+.split("\n")
+.map(line=>line.trim())
+.filter(Boolean)
+.map(line=>{
+let p=line.split("|");
+return {
+left:(p[0]||"").trim(),
+right:(p[1]||"").trim()
+};
 });
-if(!q.pairs.length||q.pairs.some(p=>!p.left||!p.right))throw Error("اكتب أزواج التوصيل بالشكل: كلمة | معنى.");if(!q.pairs.length||q.pairs.some(p=>!p.left||!p.right))throw Error("...");
-q.correct=q.pairs.map(p=>p.right);
-  }
+q.correct=q.pairs.map((p,i)=>i);
+
+if(q.pairs.length<2||q.pairs.some(p=>!p.left||!p.right))
+throw Error("اكتب زوجين أو أكثر بالشكل: كلمة | معنى.");
 }
 if(type==="word_order"||type==="drag_drop"){
 q.words=box.querySelector(".words").value.split(",").map(x=>x.trim()).filter(Boolean);
-q.correctOrder=box.querySelector(".order").value.split(",").map(x=>Number(x.trim())-1);
-if(q.words.length<2||q.correctOrder.length!==q.words.length||q.correctOrder.some(x=>!Number.isInteger(x)||x<0||x>=q.words.length)||new Set(q.correctOrder).size!==q.words.length)throw Error("راجع الكلمات وترتيب الإجابة الصحيحة. استخدم أرقاماً من 1 إلى عدد الكلمات.");
+q.correct=box.querySelector(".order").value.split(",").map(x=>Number(x.trim())-1).map(i=>q.words[i]);
+if(q.words.length<2||q.correct.length!==q.words.length||q.correct.some(x=>!x))throw Error("راجع الكلمات وترتيب الإجابة الصحيحة.");
 }
 if(type==="fill_blank"){
 q.text=box.querySelector(".blanktext").value.trim();
 q.blanks=box.querySelector(".blankanswers").value.split("\n").map(line=>line.trim()).filter(Boolean).map(line=>line.split("|").map(x=>x.trim()).filter(Boolean));
 let blanks=(q.text.match(/_{3,}/g)||[]).length;
 if(!blanks||blanks!==q.blanks.length)throw Error("عدد الفراغات ___ يجب أن يساوي عدد أسطر الإجابات.");
+if(blanks!==1)throw Error("حالياً نسمح بفراغ واحد في كل سؤال.");
+q.correct=q.blanks[0][0];
+q.accepted=q.blanks[0].slice(1);
+
 }
 return q;
 }
-
 async function publishExam(){
 let title=el("examTitle").value.trim(),grade=el("examGrade").value,subject=el("examSubject").value.trim();
 let boxes=[...el("builder").querySelectorAll(".builder-q")];
