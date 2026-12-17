@@ -388,24 +388,76 @@ el("results").innerHTML=a.length?`<div style="overflow:auto"><table><thead><tr><
 }catch(e){el("results").textContent=e.message}
 }
 
-/* وظائف السحب والإفلات */
+
+/* وظائف السحب والإفلات واللمس */
+let selectedDrag = null;
+
+el("paperQuestions").addEventListener("click",e=>{
+let w=e.target.closest(".word");
+let slot=e.target.closest(".drop-slot");
+
+if(w){
+let q=Number(w.dataset.q);
+let word=Number(w.dataset.word);
+if(w.dataset.used==="1")return;
+
+selectedDrag={q,word};
+document.querySelectorAll(".word").forEach(x=>x.style.outline="");
+w.style.outline="3px solid #15803d";
+return;
+}
+
+if(slot&&selectedDrag){
+let q=Number(slot.dataset.q);
+let s=Number(slot.dataset.slot);
+
+if(selectedDrag.q!==q)return;
+
+dragAnswers[q][s]=selectedDrag.word;
+
+let words=exams.find(x=>x.id===el("examSelect").value).questions[q].words;
+slot.textContent=words[selectedDrag.word];
+slot.classList.add("filled");
+
+let chosen=document.querySelector(`.word[data-q="${q}"][data-word="${selectedDrag.word}"]`);
+if(chosen){
+chosen.dataset.used="1";
+chosen.style.opacity=".4";
+chosen.style.outline="";
+}
+
+selectedDrag=null;
+}
+});
+
 el("paperQuestions").addEventListener("dragstart",e=>{
-let w=e.target.closest(".word");if(!w)return;
+let w=e.target.closest(".word");
+if(!w||w.dataset.used==="1")return;
 e.dataTransfer.setData("text/plain",w.dataset.word);
 e.dataTransfer.setData("question",w.dataset.q);
 });
+
 el("paperQuestions").addEventListener("dragover",e=>{
 if(e.target.closest(".drop-slot"))e.preventDefault();
 });
+
 el("paperQuestions").addEventListener("drop",e=>{
-let slot=e.target.closest(".drop-slot");if(!slot)return;
+let slot=e.target.closest(".drop-slot");
+if(!slot)return;
 e.preventDefault();
-let q=Number(slot.dataset.q),s=Number(slot.dataset.slot),word=Number(e.dataTransfer.getData("text/plain"));
+
+let q=Number(slot.dataset.q);
+let s=Number(slot.dataset.slot);
+let word=Number(e.dataTransfer.getData("text/plain"));
+
 if(Number(e.dataTransfer.getData("question"))!==q)return;
+
 dragAnswers[q][s]=word;
 let words=exams.find(x=>x.id===el("examSelect").value).questions[q].words;
-slot.textContent=words[word];slot.classList.add("filled");
+slot.textContent=words[word];
+slot.classList.add("filled");
 });
+  
 
 fillGrades();addQuestion();refresh();
 </script>
