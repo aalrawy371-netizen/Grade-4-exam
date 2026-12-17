@@ -318,7 +318,7 @@ let type=box.querySelector(".qtype").value;
 let text=box.querySelector(".qtext").value.trim();
 let points=Number(box.querySelector(".points").value);
 if(!text||!Number.isFinite(points)||points<=0)throw Error("أكمل نص السؤال ودرجته.");
-let q={type:({word_order:"wordOrder",fill_blank:"fillBlanks",drag_drop:"dragDrop"}[type]||type),text,points};
+let q={type,text,points};
 if(type==="mcq"){
 q.options=[...box.querySelectorAll(".opt")].map(x=>x.value.trim());
 q.correct=Number(box.querySelector(".correct").value);
