@@ -339,7 +339,7 @@ if(type==="fill_blank"){
 q.text=box.querySelector(".blanktext").value.trim();
 q.blanks=box.querySelector(".blankanswers").value.split("\n").map(line=>line.trim()).filter(Boolean).map(line=>line.split("|").map(x=>x.trim()).filter(Boolean));
 let blanks=(q.text.match(/_{3,}/g)||[]).length;
-if(!blanks||blanks!==q.blankslength)throw Error("عدد الفراغات ___ يجب أن يساوي عدد أسطر الإجابات.");
+if(!blanks||blanks!==q.blanks.length)throw Error("عدد الفراغات ___ يجب أن يساوي عدد أسطر الإجابات.");
 }
 return q;
 }
