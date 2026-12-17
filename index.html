@@ -209,10 +209,10 @@ html+=`<span>${esc(parts[j+1]||"")}</span>`;
 }
 else if(type==="drag_drop"){
 let words=q.words||[];
-dragAnswers[i]=Array((q.correctOrder||[]).length).fill(null);
+dragAnswers[i]=Array(words.length).fill(null);
 html+='<p class="muted">اسحب الكلمات إلى الخانات بالترتيب الصحيح.</p>';
 html+=`<div class="word-bank" data-bank="${i}">${words.map((w,j)=>`<span class="word" draggable="true" data-q="${i}" data-word="${j}">${esc(w)}</span>`).join("")}</div>`;
-html+=(q.correctOrder||[]).map((_,j)=>`<div class="drop-slot" data-q="${i}" data-slot="${j}">ضع الكلمة هنا</div>`).join("");
+html+=words.map((_,j)=>`<div class="drop-slot" data-q="${i}" data-slot="${j}">ضع الكلمة هنا</div>`).join("");
 }
 html+='</div>';
 return html;
