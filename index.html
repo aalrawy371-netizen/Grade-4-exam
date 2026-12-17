@@ -318,7 +318,7 @@ let type=box.querySelector(".qtype").value;
 let text=box.querySelector(".qtext").value.trim();
 let points=Number(box.querySelector(".points").value);
 if(!text||!Number.isFinite(points)||points<=0)throw Error("أكمل نص السؤال ودرجته.");
-let q={type,text,points};
+let q={type:({word_order:"wordOrder",fill_blank:"fillBlanks",drag_drop:"dragDrop"}[type]||type),text,points};
 if(type==="mcq"){
 q.options=[...box.querySelectorAll(".opt")].map(x=>x.value.trim());
 q.correct=Number(box.querySelector(".correct").value);
@@ -337,9 +337,9 @@ if(q.words.length<2||q.correctOrder.length!==q.words.length||q.correctOrder.some
 }
 if(type==="fill_blank"){
 q.text=box.querySelector(".blanktext").value.trim();
-q.answers=box.querySelector(".blankanswers").value.split("\n").map(line=>line.trim()).filter(Boolean).map(line=>line.split("|").map(x=>x.trim()).filter(Boolean));
+q.blanks=box.querySelector(".blankanswers").value.split("\n").map(line=>line.trim()).filter(Boolean).map(line=>line.split("|").map(x=>x.trim()).filter(Boolean));
 let blanks=(q.text.match(/_{3,}/g)||[]).length;
-if(!blanks||blanks!==q.answers.length)throw Error("عدد الفراغات ___ يجب أن يساوي عدد أسطر الإجابات.");
+if(!blanks||blanks!==q.blankslength)throw Error("عدد الفراغات ___ يجب أن يساوي عدد أسطر الإجابات.");
 }
 return q;
 }
