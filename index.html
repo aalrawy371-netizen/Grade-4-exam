@@ -1,82 +1,399 @@
+
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>منصة الامتحانات المدرسية</title>
 <style>
 :root{--blue:#1d4ed8;--navy:#173b82;--bg:#f3f6fb;--ink:#172033;--muted:#64748b;--line:#dce4ef;--green:#15803d;--red:#b91c1c}
-*{box-sizing:border-box;font-family:Tahoma,Arial,sans-serif}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.65}
+*{box-sizing:border-box;font-family:Tahoma,Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.65}
 header{background:linear-gradient(120deg,var(--navy),#1686c9);color:white;padding:20px 16px}
-.head,.wrap{max-width:1050px;margin:auto}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:1.35rem;margin:0}header p{margin:4px 0 0;color:#e5efff}.status{background:#ffffff25;padding:6px 12px;border-radius:30px;font-size:.85rem}
-.wrap{padding:18px 14px 45px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
-button{border:0;border-radius:9px;padding:10px 15px;font-weight:bold;cursor:pointer;font-size:.94rem}.tab{background:white;border:1px solid var(--line);color:var(--ink)}.tab.active,.primary{background:var(--blue);color:white}.success{background:var(--green);color:white}.danger{background:var(--red);color:white}.soft{background:#e7edf6;color:#1e293b}
-.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 15px;box-shadow:0 3px 12px #152b4a08}h2{font-size:1.15rem;margin:0 0 13px}h3{font-size:1rem;margin:15px 0 9px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.field{margin-bottom:12px}label{display:block;font-weight:bold;margin-bottom:5px;font-size:.9rem}
-input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;background:white;font-size:1rem;color:var(--ink)}textarea{min-height:75px;resize:vertical}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row button{flex:0 0 auto}
-.question{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:13px;margin:10px 0}.option{display:flex;align-items:center;gap:8px;padding:7px 9px;margin-top:6px;background:white;border:1px solid var(--line);border-radius:8px}.option input{width:auto}
-.muted{color:var(--muted);font-size:.88rem}.hidden{display:none!important}.notice{padding:11px 13px;border-radius:9px;margin:10px 0;background:#eff6ff;color:#1e40af}.err{background:#fef2f2;color:#991b1b}.ok{background:#f0fdf4;color:#166534}
+.head,.wrap{max-width:1050px;margin:auto}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:1.35rem;margin:0}
+header p{margin:4px 0 0;color:#e5efff}
+.status{background:#ffffff25;padding:6px 12px;border-radius:30px;font-size:.85rem}
+.wrap{padding:18px 14px 45px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+button{border:0;border-radius:9px;padding:10px 15px;font-weight:bold;cursor:pointer;font-size:.94rem}
+button:disabled{opacity:.5;cursor:not-allowed}
+.tab{background:white;border:1px solid var(--line);color:var(--ink)}
+.tab.active,.primary{background:var(--blue);color:white}
+.success{background:var(--green);color:white}
+.danger{background:var(--red);color:white}
+.soft{background:#e7edf6;color:#1e293b}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 15px;box-shadow:0 3px 12px #152b4a08}
+h2{font-size:1.15rem;margin:0 0 13px}
+h3{font-size:1rem;margin:15px 0 9px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.field{margin-bottom:12px}
+label{display:block;font-weight:bold;margin-bottom:5px;font-size:.9rem}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;background:white;font-size:1rem;color:var(--ink)}
+textarea{min-height:75px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.row button{flex:0 0 auto}
+.question{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:13px;margin:10px 0}
+.option{display:flex;align-items:center;gap:8px;padding:7px 9px;margin-top:6px;background:white;border:1px solid var(--line);border-radius:8px}
+.option input{width:auto}
+.muted{color:var(--muted);font-size:.88rem}
+.hidden{display:none!important}
+.notice{padding:11px 13px;border-radius:9px;margin:10px 0;background:#eff6ff;color:#1e40af}
+.err{background:#fef2f2;color:#991b1b}
+.ok{background:#f0fdf4;color:#166534}
 .item{padding:12px;border:1px solid var(--line);border-radius:9px;margin:8px 0;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
-table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:right}th{background:#f8fafc}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px;border-bottom:1px solid var(--line);text-align:right}
+th{background:#f8fafc}
+.builder-q{border:2px solid #dbeafe}
+.word-bank{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.word{background:#dbeafe;padding:8px 12px;border-radius:8px;cursor:grab;border:1px solid #93c5fd}
+.drop-slot{min-height:45px;border:2px dashed #94a3b8;border-radius:8px;padding:8px;margin:6px 0;background:white}
+.drop-slot.filled{border-style:solid;border-color:#16a34a}
 @media(max-width:560px){.card{padding:14px}.head{align-items:flex-start}h1{font-size:1.1rem}}
-</style></head>
+</style>
+</head>
 <body>
-<header><div class="head"><div><h1>منصة الامتحانات المدرسية</h1><p>إدارة الامتحانات والنتائج لجميع الصفوف والمواد</p></div><div id="status" class="status">بانتظار إعداد الربط</div></div></header>
+<header>
+<div class="head">
+<div><h1>منصة الامتحانات المدرسية</h1><p>إدارة الامتحانات والنتائج لجميع الصفوف والمواد</p></div>
+<div id="status" class="status">بانتظار إعداد الربط</div>
+</div>
+</header>
+
 <main class="wrap">
 <div class="tabs">
 <button class="tab active" id="studentTab" onclick="showView('student')">دخول الطالب</button>
 <button class="tab" id="teacherTab" onclick="showView('teacher')">لوحة المعلم</button>
 </div>
+
 <section id="studentView">
-<div class="card"><h2>بيانات الطالب</h2><div class="grid">
+<div class="card">
+<h2>بيانات الطالب</h2>
+<div class="grid">
 <div class="field"><label>اسم الطالب الثلاثي</label><input id="studentName" placeholder="الاسم الكامل"></div>
 <div class="field"><label>الصف</label><select id="studentGrade"><option value="">اختر الصف</option></select></div>
 <div class="field"><label>الشعبة</label><input id="studentClass" placeholder="مثال: أ"></div>
-</div><div class="field"><label>الامتحان المتاح</label><select id="examSelect" onchange="renderExam()"><option value="">اختر الامتحان</option></select></div><div id="studentMsg" class="muted"></div></div>
-<div class="card hidden" id="paper"><h2 id="paperTitle"></h2><p id="paperNotes" class="muted"></p><form id="answerForm" onsubmit="sendAnswers(event)"><div id="paperQuestions"></div><button class="success" id="sendBtn">إرسال الإجابات</button></form><div id="answerMsg"></div></div>
+</div>
+<div class="field"><label>الامتحان المتاح</label><select id="examSelect" onchange="renderExam()"><option value="">اختر الامتحان</option></select></div>
+<div id="studentMsg" class="muted"></div>
+</div>
+
+<div class="card hidden" id="paper">
+<h2 id="paperTitle"></h2>
+<p id="paperNotes" class="muted"></p>
+<form id="answerForm" onsubmit="sendAnswers(event)">
+<div id="paperQuestions"></div>
+<button class="success" id="sendBtn">إرسال الإجابات</button>
+</form>
+<div id="answerMsg"></div>
+</div>
 </section>
+
 <section id="teacherView" class="hidden">
-<div class="card" id="loginCard"><h2>دخول المدير</h2><div class="grid"><div class="field"><label>رمز المدير</label><input id="adminPin" type="password" inputmode="numeric" placeholder="أدخل رمز المدير"></div><div class="field" style="align-self:end"><button class="primary" onclick="login()">دخول</button></div></div><div id="loginMsg"></div></div>
+<div class="card" id="loginCard">
+<h2>دخول المدير</h2>
+<div class="grid">
+<div class="field"><label>رمز المدير</label><input id="adminPin" type="password" inputmode="numeric" placeholder="أدخل رمز المدير"></div>
+<div class="field" style="align-self:end"><button type="button" class="primary" onclick="login()">دخول</button></div>
+</div>
+<div id="loginMsg"></div>
+</div>
+
 <div id="adminArea" class="hidden">
-<div class="card"><div class="row"><h2 style="margin:0">لوحة الإدارة</h2><button class="soft" onclick="logout()">تسجيل الخروج</button></div><p class="muted">أنشئ امتحاناً وحدد الصف والمادة والشعبة. الأسئلة من نوع اختيار من متعدد في هذه النسخة الأولى.</p>
+<div class="card">
+<div class="row"><h2 style="margin:0">لوحة الإدارة</h2><button type="button" class="soft" onclick="logout()">تسجيل الخروج</button></div>
+<p class="muted">أضف أسئلة متنوعة، وحدد نوع ودرجة كل سؤال. يمكنك إضافة أي عدد من الأسئلة.</p>
 <div class="grid">
 <div class="field"><label>عنوان الامتحان</label><input id="examTitle" placeholder="مثال: امتحان الشهر الأول"></div>
 <div class="field"><label>الصف</label><select id="examGrade"></select></div>
-<div class="field"><label>المادة</label><input id="examSubject" placeholder="مثال: اللغة العربية"></div>
+<div class="field"><label>المادة</label><input id="examSubject" placeholder="مثال: اللغة الإنكليزية"></div>
 <div class="field"><label>الشعبة (اختياري)</label><input id="examClass" placeholder="اتركه فارغاً لكل الشعب"></div>
-</div><div class="field"><label>التعليمات</label><input id="examNotes" placeholder="أجب عن جميع الأسئلة"></div>
-<h3>أسئلة الامتحان</h3><div id="builder"></div><div class="row"><button class="soft" onclick="addQuestion()">+ إضافة سؤال</button><button class="primary" onclick="publishExam()">حفظ ونشر الامتحان</button></div><div id="createMsg"></div></div>
+</div>
+<div class="field"><label>التعليمات</label><input id="examNotes" placeholder="أجب عن جميع الأسئلة"></div>
+<h3>أسئلة الامتحان</h3>
+<div id="builder"></div>
+<div class="row">
+<button type="button" class="soft" onclick="addQuestion()">+ إضافة سؤال</button>
+<button type="button" class="primary" onclick="publishExam()">حفظ ونشر الامتحان</button>
+</div>
+<div id="createMsg"></div>
+</div>
+
 <div class="card"><h2>الامتحانات المنشورة</h2><div id="examList"></div></div>
-<div class="card"><h2>نتائج الطلاب</h2><div class="row"><button class="soft" onclick="loadResults()">تحديث النتائج</button></div><div id="results"></div></div>
-</div></section>
+<div class="card"><h2>نتائج الطلاب</h2><button type="button" class="soft" onclick="loadResults()">تحديث النتائج</button><div id="results"></div></div>
+</div>
+</section>
 </main>
+
 <script>
-/* ضع رابط نشر Apps Script في CONFIG بعد نشر Code.gs */
 const CONFIG={API_URL:"https://script.google.com/macros/s/AKfycbzlNl7vLBjFewaYreS9EEdzCQRmUTgCd9EEwtFA4FSQaTME4wDY3y9y2AgjLHbKF0MU/exec"};
 const GRADES=["الأول الابتدائي","الثاني الابتدائي","الثالث الابتدائي","الرابع الابتدائي","الخامس الابتدائي","السادس الابتدائي","الأول المتوسط","الثاني المتوسط","الثالث المتوسط","الرابع الإعدادي","الخامس الإعدادي","السادس الإعدادي"];
-let exams=[],adminToken="",questionsCount=0;
+const TYPES={mcq:"اختيار من متعدد",match:"التوصيل",word_order:"ترتيب الكلمات",fill_blank:"إكمال الفراغات",drag_drop:"السحب والإفلات"};
+let exams=[],adminToken="",questionsCount=0,dragAnswers={};
+
 function el(id){return document.getElementById(id)}
-function msg(id,text,kind="notice"){el(id).innerHTML=text?`<div class="notice ${kind}">${esc(text)}</div>`:""}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function msg(id,text,kind="notice"){el(id).innerHTML=text?`<div class="notice ${kind}">${esc(text)}</div>`:""}
 function fillGrades(){["studentGrade","examGrade"].forEach(id=>{el(id).innerHTML='<option value="">اختر الصف</option>'+GRADES.map(g=>`<option>${g}</option>`).join("")})}
-function showView(v){let st=v==="student";el("studentView").classList.toggle("hidden",!st);el("teacherView").classList.toggle("hidden",st);el("studentTab").classList.toggle("active",st);el("teacherTab").classList.toggle("active",!st)}
-function api(action,data={}){return new Promise((resolve,reject)=>{if(!CONFIG.API_URL){reject(Error("لم يُضبط رابط Apps Script بعد."));return}
-let cb="cb_"+Date.now()+"_"+Math.floor(Math.random()*1e6),script=document.createElement("script"),timer=setTimeout(()=>{cleanup();reject(Error("انتهت مهلة الاتصال بالخادم."))},15000);
+function showView(v){
+let st=v==="student";
+el("studentView").classList.toggle("hidden",!st);
+el("teacherView").classList.toggle("hidden",st);
+el("studentTab").classList.toggle("active",st);
+el("teacherTab").classList.toggle("active",!st);
+}
+function api(action,data={}){
+return new Promise((resolve,reject)=>{
+if(!CONFIG.API_URL){reject(Error("لم يُضبط رابط Apps Script."));return}
+let cb="cb_"+Date.now()+"_"+Math.floor(Math.random()*1e6);
+let script=document.createElement("script");
+let timer=setTimeout(()=>{cleanup();reject(Error("انتهت مهلة الاتصال بالخادم."))},15000);
 function cleanup(){clearTimeout(timer);delete window[cb];script.remove()}
 window[cb]=res=>{cleanup();if(res&&res.ok)resolve(res);else reject(Error(res?.error||"تعذر تنفيذ الطلب"))};
-let payload=encodeURIComponent(JSON.stringify(data));script.src=CONFIG.API_URL+"?action="+encodeURIComponent(action)+"&payload="+payload+"&callback="+cb;
-script.onerror=()=>{cleanup();reject(Error("تعذر الاتصال بالخادم. تحقق من رابط النشر والصلاحيات."))};document.body.appendChild(script)})}
-async function refresh(){try{let r=await api("getExams");exams=r.exams||[];el("status").textContent="متصل بالخادم";el("status").style.background="#15803d";renderExamOptions();renderExamList()}catch(e){el("status").textContent="غير متصل";el("status").style.background="#b45309";el("studentMsg").textContent=e.message}}
-function renderExamOptions(){let grade=el("studentGrade").value;el("examSelect").innerHTML='<option value="">اختر الامتحان</option>'+exams.filter(x=>!grade||x.grade===grade).map((x,i)=>`<option value="${esc(x.id)}">${esc(x.title)} — ${esc(x.subject)} (${esc(x.grade)})</option>`).join("")}
+let payload=encodeURIComponent(JSON.stringify(data));
+script.src=CONFIG.API_URL+"?action="+encodeURIComponent(action)+"&payload="+payload+"&callback="+cb;
+script.onerror=()=>{cleanup();reject(Error("تعذر الاتصال بالخادم. تحقق من رابط النشر والصلاحيات."))};
+document.body.appendChild(script);
+});
+}
+async function refresh(){
+try{
+let r=await api("getExams");exams=r.exams||[];
+el("status").textContent="متصل بالخادم";el("status").style.background="#15803d";
+renderExamOptions();renderExamList();
+}catch(e){
+el("status").textContent="غير متصل";el("status").style.background="#b45309";
+el("studentMsg").textContent=e.message;
+}
+}
+function renderExamOptions(){
+let grade=el("studentGrade").value;
+el("examSelect").innerHTML='<option value="">اختر الامتحان</option>'+
+exams.filter(x=>!grade||x.grade===grade).map(x=>`<option value="${esc(x.id)}">${esc(x.title)} — ${esc(x.subject)} (${esc(x.grade)})</option>`).join("");
+}
 el("studentGrade").addEventListener("change",renderExamOptions);
-function renderExam(){let ex=exams.find(x=>x.id===el("examSelect").value);el("paper").classList.toggle("hidden",!ex);el("answerMsg").innerHTML="";if(!ex)return;el("paperTitle").textContent=ex.title;el("paperNotes").textContent=[ex.subject,ex.notes].filter(Boolean).join(" — ");el("paperQuestions").innerHTML=(ex.questions||[]).map((q,i)=>`<div class="question"><b>${i+1}. ${esc(q.text)} (${Number(q.points)||1} درجة)</b>${q.options.map((o,j)=>`<label class="option"><input required type="radio" name="q${i}" value="${j}"> ${esc(o)}</label>`).join("")}</div>`).join("")}
-async function sendAnswers(ev){ev.preventDefault();let ex=exams.find(x=>x.id===el("examSelect").value),name=el("studentName").value.trim(),grade=el("studentGrade").value,section=el("studentClass").value.trim();if(!name||!grade||!section){msg("answerMsg","أكمل اسم الطالب والصف والشعبة.","err");return}if(!ex)return;let answers=(ex.questions||[]).map((q,i)=>{let a=document.querySelector(`input[name="q${i}"]:checked`);return a?Number(a.value):-1});el("sendBtn").disabled=true;try{let r=await api("submitAnswers",{examId:ex.id,name,grade,section,answers});msg("answerMsg",`تم استلام إجابتك. درجتك: ${r.score} من ${r.total}.`,"ok");el("answerForm").reset()}catch(e){msg("answerMsg",e.message,"err")}finally{el("sendBtn").disabled=false}}
-async function login(){try{let r=await api("login",{pin:el("adminPin").value});adminToken=r.token;el("loginCard").classList.add("hidden");el("adminArea").classList.remove("hidden");msg("loginMsg","");renderExamList();loadResults()}catch(e){msg("loginMsg",e.message,"err")}}
-function logout(){adminToken="";el("adminArea").classList.add("hidden");el("loginCard").classList.remove("hidden");el("adminPin").value=""}
-function addQuestion(){let id=questionsCount++;let d=document.createElement("div");d.className="question";d.id="qbox"+id;d.innerHTML=`<div class="field"><label>نص السؤال</label><input class="qtext" placeholder="اكتب السؤال"></div><div class="grid"><div class="field"><label>الخيار الأول</label><input class="opt" placeholder="الخيار الأول"></div><div class="field"><label>الخيار الثاني</label><input class="opt" placeholder="الخيار الثاني"></div><div class="field"><label>الخيار الثالث</label><input class="opt" placeholder="الخيار الثالث"></div><div class="field"><label>الخيار الرابع</label><input class="opt" placeholder="الخيار الرابع"></div></div><div class="grid"><div class="field"><label>الإجابة الصحيحة</label><select class="correct"><option value="0">الأول</option><option value="1">الثاني</option><option value="2">الثالث</option><option value="3">الرابع</option></select></div><div class="field"><label>الدرجة</label><input class="points" type="number" min="1" value="1"></div></div><button type="button" class="danger" onclick="this.parentElement.remove()">حذف السؤال</button>`;el("builder").appendChild(d)}
-async function publishExam(){let title=el("examTitle").value.trim(),grade=el("examGrade").value,subject=el("examSubject").value.trim();let boxes=[...el("builder").children],qs=boxes.map(b=>({text:b.querySelector(".qtext").value.trim(),options:[...b.querySelectorAll(".opt")].map(x=>x.value.trim()),correct:Number(b.querySelector(".correct").value),points:Number(b.querySelector(".points").value)||1}));if(!title||!grade||!subject||!qs.length||qs.some(q=>!q.text||q.options.some(o=>!o)))return msg("createMsg","أكمل العنوان والصف والمادة وجميع حقول الأسئلة.","err");try{await api("saveExam",{token:adminToken,exam:{title,grade,subject,section:el("examClass").value.trim(),notes:el("examNotes").value.trim(),questions:qs}});msg("createMsg","تم حفظ الامتحان ونشره.","ok");el("examTitle").value="";el("examSubject").value="";el("examClass").value="";el("examNotes").value="";el("builder").innerHTML="";addQuestion();await refresh();renderExamList()}catch(e){msg("createMsg",e.message,"err")}}
-function renderExamList(){el("examList").innerHTML=exams.length?exams.map(x=>`<div class="item"><div><b>${esc(x.title)}</b><div class="muted">${esc(x.grade)} — ${esc(x.subject)} — ${esc(x.section||"كل الشعب")}</div></div><button class="danger" onclick="deleteExam('${esc(x.id)}')">حذف</button></div>`).join(""):'<p class="muted">لا توجد امتحانات منشورة.</p>';renderExamOptions()}
-async function deleteExam(id){if(!confirm("هل تريد حذف الامتحان؟"))return;try{await api("deleteExam",{token:adminToken,id});await refresh()}catch(e){alert(e.message)}}
-async function loadResults(){try{let r=await api("getResults",{token:adminToken});let a=r.results||[];el("results").innerHTML=a.length?`<div style="overflow:auto"><table><thead><tr><th>الطالب</th><th>الصف</th><th>الشعبة</th><th>الامتحان</th><th>الدرجة</th><th>التاريخ</th></tr></thead><tbody>${a.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.grade)}</td><td>${esc(x.section)}</td><td>${esc(x.examTitle)}</td><td>${x.score}/${x.total}</td><td>${esc(x.date)}</td></tr>`).join("")}</tbody></table></div>`:'<p class="muted">لا توجد نتائج بعد.</p>'}catch(e){el("results").textContent=e.message}}
+
+function renderExam(){
+let ex=exams.find(x=>x.id===el("examSelect").value);
+el("paper").classList.toggle("hidden",!ex);el("answerMsg").innerHTML="";
+if(!ex)return;
+dragAnswers={};
+el("paperTitle").textContent=ex.title;
+el("paperNotes").textContent=[ex.subject,ex.notes].filter(Boolean).join(" — ");
+el("paperQuestions").innerHTML=(ex.questions||[]).map((q,i)=>renderStudentQuestion(q,i)).join("");
+}
+
+function renderStudentQuestion(q,i){
+let type=q.type||"mcq",html=`<div class="question"><b>${i+1}. ${esc(q.text)} (${Number(q.points)||1} درجة)</b>`;
+if(type==="mcq"){
+html+=(q.options||[]).map((o,j)=>`<label class="option"><input required type="radio" name="q${i}" value="${j}"> ${esc(o)}</label>`).join("");
+}
+else if(type==="match"){
+html+='<p class="muted">اختر المعنى أو العنصر المناسب لكل كلمة.</p>';
+html+=(q.pairs||[]).map((p,j)=>`<div class="grid"><div><b>${esc(p.left)}</b></div><div><select required name="q${i}_${j}"><option value="">اختر المطابقة</option>${q.pairs.map((z,k)=>`<option value="${k}">${esc(z.right)}</option>`).join("")}</select></div></div>`).join("");
+}
+else if(type==="word_order"){
+html+='<p class="muted">رتّب الكلمات لتكوين الجملة الصحيحة.</p>';
+html+=(q.words||[]).map((w,j)=>`<div class="field"><label>الموقع ${j+1}</label><select required name="q${i}_order"><option value="">اختر كلمة</option>${q.words.map((z,k)=>`<option value="${k}">${esc(z)}</option>`).join("")}</select></div>`).join("");
+}
+else if(type==="fill_blank"){
+let parts=String(q.text||"").split(/_{3,}/);
+html='<b>'+esc(parts[0])+'</b>';
+for(let j=0;j<(q.answers||[]).length;j++){
+html+=`<input required name="q${i}_blank${j}" placeholder="اكتب الكلمة" style="margin:5px 0">`;
+html+=`<span>${esc(parts[j+1]||"")}</span>`;
+}
+}
+else if(type==="drag_drop"){
+let words=q.words||[];
+dragAnswers[i]=Array((q.correctOrder||[]).length).fill(null);
+html+='<p class="muted">اسحب الكلمات إلى الخانات بالترتيب الصحيح.</p>';
+html+=`<div class="word-bank" data-bank="${i}">${words.map((w,j)=>`<span class="word" draggable="true" data-q="${i}" data-word="${j}">${esc(w)}</span>`).join("")}</div>`;
+html+=(q.correctOrder||[]).map((_,j)=>`<div class="drop-slot" data-q="${i}" data-slot="${j}">ضع الكلمة هنا</div>`).join("");
+}
+html+='</div>';
+return html;
+}
+
+function getAnswers(ex){
+return ex.questions.map((q,i)=>{
+let type=q.type||"mcq";
+if(type==="mcq"){
+let a=document.querySelector(`input[name="q${i}"]:checked`);
+return a?Number(a.value):-1;
+}
+if(type==="match"){
+return q.pairs.map((p,j)=>Number(document.querySelector(`[name="q${i}_${j}"]`).value));
+}
+if(type==="word_order"){
+return [...document.querySelectorAll(`[name="q${i}_order"]`)].map(x=>Number(x.value));
+}
+if(type==="fill_blank"){
+return q.answers.map((a,j)=>document.querySelector(`[name="q${i}_blank${j}"]`).value.trim());
+}
+if(type==="drag_drop")return dragAnswers[i].slice();
+return null;
+});
+}
+
+async function sendAnswers(ev){
+ev.preventDefault();
+let ex=exams.find(x=>x.id===el("examSelect").value);
+let name=el("studentName").value.trim(),grade=el("studentGrade").value,section=el("studentClass").value.trim();
+if(!name||!grade||!section){msg("answerMsg","أكمل اسم الطالب والصف والشعبة.","err");return}
+if(!ex)return;
+let answers=getAnswers(ex);
+for(let i=0;i<ex.questions.length;i++){
+let type=ex.questions[i].type||"mcq";
+if(type==="drag_drop"&&answers[i].some(x=>x===null)){
+msg("answerMsg","أكمل خانات السحب والإفلات في السؤال رقم "+(i+1),"err");return;
+}
+if(type==="word_order"&&answers[i].some(x=>!Number.isInteger(x))){msg("answerMsg","أكمل ترتيب كلمات السؤال رقم "+(i+1),"err");return}
+if(type==="match"&&answers[i].some(x=>!Number.isInteger(x))){msg("answerMsg","أكمل سؤال التوصيل رقم "+(i+1),"err");return}
+}
+el("sendBtn").disabled=true;
+try{
+let r=await api("submitAnswers",{examId:ex.id,name,grade,section,answers});
+msg("answerMsg",`تم استلام إجابتك. درجتك: ${r.score} من ${r.total}.`,"ok");
+el("answerForm").reset();el("paper").classList.add("hidden");
+}catch(e){msg("answerMsg",e.message,"err")}
+finally{el("sendBtn").disabled=false}
+}
+
+async function login(){
+try{
+let r=await api("login",{pin:el("adminPin").value});
+adminToken=r.token;el("loginCard").classList.add("hidden");
+el("adminArea").classList.remove("hidden");
+msg("loginMsg","");renderExamList();loadResults();
+}catch(e){msg("loginMsg",e.message,"err")}
+}
+function logout(){
+adminToken="";el("adminArea").classList.add("hidden");
+el("loginCard").classList.remove("hidden");el("adminPin").value="";
+}
+
+function addQuestion(){
+let id=questionsCount++;
+let d=document.createElement("div");
+d.className="question builder-q";d.dataset.qid=id;
+d.innerHTML=`
+<div class="grid">
+<div class="field"><label>نوع السؤال</label><select class="qtype" onchange="changeQuestionType(this)">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></div>
+<div class="field"><label>درجة السؤال</label><input class="points" type="number" min="1" step="0.5" value="1"></div>
+</div>
+<div class="field"><label>نص السؤال</label><input class="qtext" placeholder="اكتب نص السؤال"></div>
+<div class="qdetails"></div>
+<button type="button" class="danger" onclick="this.parentElement.remove()">حذف السؤال</button>`;
+el("builder").appendChild(d);
+changeQuestionType(d.querySelector(".qtype"));
+}
+
+function changeQuestionType(sel){
+let box=sel.closest(".builder-q"),type=sel.value,area=box.querySelector(".qdetails");
+if(type==="mcq"){
+area.innerHTML=`<p class="muted">اكتب أربعة خيارات وحدد الإجابة الصحيحة.</p>
+<div class="grid">${[1,2,3,4].map((n)=>`<div class="field"><label>الخيار ${n}</label><input class="opt" placeholder="الخيار ${n}"></div>`).join("")}</div>
+<div class="field"><label>الإجابة الصحيحة</label><select class="correct"><option value="0">الأول</option><option value="1">الثاني</option><option value="2">الثالث</option><option value="3">الرابع</option></select></div>`;
+}
+if(type==="match"){
+area.innerHTML=`<label>أزواج التوصيل (كل سطر: العنصر الأيسر | العنصر الأيمن)</label><textarea class="pairs" placeholder="Apple | تفاحة&#10;Book | كتاب&#10;Pen | قلم"></textarea><p class="muted">اكتب كل زوج في سطر مستقل وافصل بين الطرفين بعلامة |.</p>`;
+}
+if(type==="word_order"){
+area.innerHTML=`<label>الكلمات (افصل بينها بفاصلة)</label><input class="words" placeholder="I, am, a, student"><label>ترتيب الإجابة الصحيحة (أرقام الكلمات بحسب ترتيبها المكتوب، ابدأ من 1)</label><input class="order" placeholder="1,2,3,4"><p class="muted">مثال: الكلمات I, student, am وترتيبها الصحيح 1,3,2.</p>`;
+}
+if(type==="fill_blank"){
+area.innerHTML=`<label>نص السؤال، ضع ___ مكان كل فراغ</label><input class="blanktext" placeholder="I ___ a student."><label>الإجابات الصحيحة (إجابة لكل فراغ في سطر، والبدائل افصل بينها بعلامة |)</label><textarea class="blankanswers" placeholder="am&#10;student"></textarea>`;
+}
+if(type==="drag_drop"){
+area.innerHTML=`<label>الكلمات (افصل بينها بفاصلة)</label><input class="words" placeholder="I, am, a, student"><label>ترتيب الإجابة الصحيحة (أرقام الكلمات بحسب ترتيبها المكتوب، ابدأ من 1)</label><input class="order" placeholder="1,2,3,4"><p class="muted">سيقوم الطالب بسحب الكلمات إلى الخانات. مثال: الكلمات I, student, am والترتيب الصحيح 1,3,2.</p>`;
+}
+}
+
+function buildQuestion(box){
+let type=box.querySelector(".qtype").value;
+let text=box.querySelector(".qtext").value.trim();
+let points=Number(box.querySelector(".points").value);
+if(!text||!Number.isFinite(points)||points<=0)throw Error("أكمل نص السؤال ودرجته.");
+let q={type,text,points};
+if(type==="mcq"){
+q.options=[...box.querySelectorAll(".opt")].map(x=>x.value.trim());
+q.correct=Number(box.querySelector(".correct").value);
+if(q.options.length!==4||q.options.some(x=>!x))throw Error("أكمل خيارات سؤال الاختيار من متعدد.");
+}
+if(type==="match"){
+q.pairs=box.querySelector(".pairs").value.split("\n").map(line=>line.trim()).filter(Boolean).map(line=>{
+let p=line.split("|");return {left:(p[0]||"").trim(),right:(p[1]||"").trim()};
+});
+if(!q.pairs.length||q.pairs.some(p=>!p.left||!p.right))throw Error("اكتب أزواج التوصيل بالشكل: كلمة | معنى.");
+}
+if(type==="word_order"||type==="drag_drop"){
+q.words=box.querySelector(".words").value.split(",").map(x=>x.trim()).filter(Boolean);
+q.correctOrder=box.querySelector(".order").value.split(",").map(x=>Number(x.trim())-1);
+if(q.words.length<2||q.correctOrder.length!==q.words.length||q.correctOrder.some(x=>!Number.isInteger(x)||x<0||x>=q.words.length)||new Set(q.correctOrder).size!==q.words.length)throw Error("راجع الكلمات وترتيب الإجابة الصحيحة. استخدم أرقاماً من 1 إلى عدد الكلمات.");
+}
+if(type==="fill_blank"){
+q.text=box.querySelector(".blanktext").value.trim();
+q.answers=box.querySelector(".blankanswers").value.split("\n").map(line=>line.trim()).filter(Boolean).map(line=>line.split("|").map(x=>x.trim()).filter(Boolean));
+let blanks=(q.text.match(/_{3,}/g)||[]).length;
+if(!blanks||blanks!==q.answers.length)throw Error("عدد الفراغات ___ يجب أن يساوي عدد أسطر الإجابات.");
+}
+return q;
+}
+
+async function publishExam(){
+let title=el("examTitle").value.trim(),grade=el("examGrade").value,subject=el("examSubject").value.trim();
+let boxes=[...el("builder").querySelectorAll(".builder-q")];
+try{
+if(!title||!grade||!subject||!boxes.length)throw Error("أكمل عنوان الامتحان والصف والمادة وأضف سؤالاً واحداً على الأقل.");
+let qs=boxes.map(buildQuestion);
+await api("saveExam",{token:adminToken,exam:{title,grade,subject,section:el("examClass").value.trim(),notes:el("examNotes").value.trim(),questions:qs}});
+msg("createMsg","تم حفظ الامتحان ونشره.","ok");
+el("examTitle").value="";el("examSubject").value="";el("examClass").value="";el("examNotes").value="";
+el("builder").innerHTML="";questionsCount=0;addQuestion();
+await refresh();renderExamList();
+}catch(e){msg("createMsg",e.message,"err")}
+}
+
+function renderExamList(){
+el("examList").innerHTML=exams.length?exams.map(x=>`<div class="item"><div><b>${esc(x.title)}</b><div class="muted">${esc(x.grade)} — ${esc(x.subject)} — ${esc(x.section||"كل الشعب")}</div></div><button type="button" class="danger" onclick="deleteExam('${esc(x.id)}')">حذف</button></div>`).join(""):'<p class="muted">لا توجد امتحانات منشورة.</p>';
+renderExamOptions();
+}
+async function deleteExam(id){
+if(!confirm("هل تريد إخفاء الامتحان؟"))return;
+try{await api("deleteExam",{token:adminToken,id});await refresh()}
+catch(e){alert(e.message)}
+}
+async function loadResults(){
+try{
+let r=await api("getResults",{token:adminToken}),a=r.results||[];
+el("results").innerHTML=a.length?`<div style="overflow:auto"><table><thead><tr><th>الطالب</th><th>الصف</th><th>الشعبة</th><th>الامتحان</th><th>الدرجة</th><th>التاريخ</th></tr></thead><tbody>${a.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.grade)}</td><td>${esc(x.section)}</td><td>${esc(x.examTitle)}</td><td>${x.score}/${x.total}</td><td>${esc(x.date)}</td></tr>`).join("")}</tbody></table></div>`:'<p class="muted">لا توجد نتائج بعد.</p>';
+}catch(e){el("results").textContent=e.message}
+}
+
+/* وظائف السحب والإفلات */
+el("paperQuestions").addEventListener("dragstart",e=>{
+let w=e.target.closest(".word");if(!w)return;
+e.dataTransfer.setData("text/plain",w.dataset.word);
+e.dataTransfer.setData("question",w.dataset.q);
+});
+el("paperQuestions").addEventListener("dragover",e=>{
+if(e.target.closest(".drop-slot"))e.preventDefault();
+});
+el("paperQuestions").addEventListener("drop",e=>{
+let slot=e.target.closest(".drop-slot");if(!slot)return;
+e.preventDefault();
+let q=Number(slot.dataset.q),s=Number(slot.dataset.slot),word=Number(e.dataTransfer.getData("text/plain"));
+if(Number(e.dataTransfer.getData("question"))!==q)return;
+dragAnswers[q][s]=word;
+let words=exams.find(x=>x.id===el("examSelect").value).questions[q].words;
+slot.textContent=words[word];slot.classList.add("filled");
+});
+
 fillGrades();addQuestion();refresh();
-</script></body></html>
+</script>
+</body>
+</html>
